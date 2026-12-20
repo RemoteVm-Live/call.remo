@@ -15,7 +15,7 @@ const buildCallUrl = vm.runInNewContext(vmSource, { URL });
 
 test('encodes WSS, room and password parameters', () => {
     const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
-    assert.equal(result.origin, 'https://server.remotevm.ir');
+    assert.equal(result.origin, 'https://server.online-exam.ir');
     assert.equal(result.searchParams.get('wss'), 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws');
     assert.equal(result.searchParams.get('room'), 'room-123');
     assert.equal(result.searchParams.get('p'), 'a&b');
