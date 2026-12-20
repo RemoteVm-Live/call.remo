@@ -19,13 +19,13 @@ Before any substantial design or UI implementation, read:
 2. `references/visual-system.md`
 3. `references/accessibility.md`
 4. `references/implementation-qa.md`
-5. `../skill-sources/README.md`
-6. `../skill-sources/anthropic-frontend-design/SKILL.md`
-7. `../skill-sources/design-slop/SKILL.md`
-8. `../skill-sources/design-slop/references/slop-patterns.md`
-9. `../skill-sources/design-slop/references/before-after-examples.md`
-10. `../skill-sources/ux-ui-skills/anti-slop-audit/SKILL.md`
-11. `../skill-sources/ux-ui-skills/grounding-before-designing/SKILL.md`
+5. `../../skill-sources/README.md`
+6. `../../skill-sources/anthropic-frontend-design/SKILL.md`
+7. `../../skill-sources/design-slop/SKILL.md`
+8. `../../skill-sources/design-slop/references/slop-patterns.md`
+9. `../../skill-sources/design-slop/references/before-after-examples.md`
+10. `../../skill-sources/ux-ui-skills/anti-slop-audit/SKILL.md`
+11. `../../skill-sources/ux-ui-skills/grounding-before-designing/SKILL.md`
 
 Project-specific rules in this skill and the repository's verified design system take precedence over generic upstream recommendations. Upstream files are reference snapshots, not additional independent authorities.
 
