@@ -6,17 +6,16 @@ import vm from 'node:vm';
 const source = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
 const helper = source.match(/function buildCallUrl\(params\) \{[\s\S]*?\n        \}/);
 const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
-const signalingUrl = source.match(/const SIGNALING_URL = '([^']+)'/);
 
-assert.ok(helper && serverUrl && signalingUrl, 'URL builder and its constants must exist in the application source');
+assert.ok(helper && serverUrl, 'URL builder and server origin must exist in the application source');
 const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
-    '; const SIGNALING_URL = ' + JSON.stringify(signalingUrl[1]) + '; ' + helper[0] + '\nbuildCallUrl;';
+    '; ' + helper[0] + '\nbuildCallUrl;';
 const buildCallUrl = vm.runInNewContext(vmSource, { URL });
 
-test('encodes WSS, room and password parameters', () => {
+test('encodes room and password parameters without signaling overrides', () => {
     const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
     assert.equal(result.origin, 'https://server.online-exam.ir');
-    assert.equal(result.searchParams.get('wss'), 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws');
+    assert.equal(result.searchParams.has('wss'), false);
     assert.equal(result.searchParams.get('room'), 'room-123');
     assert.equal(result.searchParams.get('p'), 'a&b');
     assert.equal(result.searchParams.has('minipreview'), true);
@@ -26,7 +25,7 @@ test('host and guest URLs both omit proxy while preserving host privilege', () =
     const host = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
     const guest = new URL(buildCallUrl(['room=guest-room']));
     assert.equal(host.searchParams.has('proxy'), false);
-    for (const url of [host, guest]) assert.equal(url.searchParams.get('wss'), signalingUrl[1]);
+    for (const url of [host, guest]) assert.equal(url.searchParams.has('wss'), false);
     assert.equal(guest.searchParams.has('proxy'), false);
     assert.equal(host.searchParams.has('host'), true);
     assert.equal(host.searchParams.get('room'), 'host-room');
@@ -35,9 +34,10 @@ test('host and guest URLs both omit proxy while preserving host privilege', () =
     assert.equal(guest.searchParams.get('room'), 'guest-room');
 });
 
-test('URL builder strips proxy even when a caller supplies it', () => {
-    const result = new URL(buildCallUrl(['proxy', 'proxy=', 'room=proxy-free-room', 'host']));
+test('URL builder strips proxy and wss even when a caller supplies them', () => {
+    const result = new URL(buildCallUrl(['proxy', 'proxy=', 'wss=wss%3A%2F%2Fexample.test%2Fws', 'room=proxy-free-room', 'host']));
     assert.equal(result.searchParams.has('proxy'), false);
+    assert.equal(result.searchParams.has('wss'), false);
     assert.equal(result.searchParams.get('room'), 'proxy-free-room');
 });
 
