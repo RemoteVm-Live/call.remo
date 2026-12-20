@@ -80,3 +80,35 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
     assert.match(loaderBody, /clearIframeLoadTimeout\(\)/);
     assert.match(source, /function restoreLoginAfterCallFailure\(\)[\s\S]*?clearIframeLoadTimeout\(\)/);
 });
+
+
+test('host entry waits for the VDO.Ninja room handshake, not iframe load alone', () => {
+    const preloadStart = source.indexOf('function preloadHostCallFrame(');
+    const preloadEnd = source.indexOf('function failHostFramePreload(', preloadStart);
+    const preloadBody = source.slice(preloadStart, preloadEnd);
+    assert.ok(preloadStart >= 0 && preloadEnd > preloadStart);
+    assert.match(preloadBody, /hostFrameSignalingTimeout/);
+    assert.doesNotMatch(preloadBody, /enterButton\.disabled = false/);
+    assert.match(source, /function markHostFrameReady\(\)[\s\S]*?enterButton\.disabled = false/);
+    assert.match(source, /event\.origin !== SERVER_ORIGIN/);
+    assert.match(source, /event\.source !== iframe\.contentWindow/);
+    assert.match(source, /case 'director-connected'/);
+});
+
+test('guest iframe load is distinct from room-entry acknowledgement', () => {
+    const loaderStart = source.indexOf('function loadCallFrame(');
+    const loaderEnd = source.indexOf('window.addEventListener(\'message\'', loaderStart);
+    const loaderBody = source.slice(loaderStart, loaderEnd);
+    assert.ok(loaderStart >= 0 && loaderEnd > loaderStart);
+    assert.match(loaderBody, /callConnectionTimeout/);
+    assert.match(loaderBody, /45000/);
+    assert.doesNotMatch(loaderBody, /startCallTimer\(\)/);
+    assert.match(source, /case 'joining-room'/);
+    assert.match(source, /completeGuestRoomJoin\(/);
+});
+
+test('call readiness timers are cleared during reset and failure cleanup', () => {
+    assert.match(source, /function clearConnectionTimeouts\(\)[\s\S]*?hostFramePreloadTimeout/);
+    assert.match(source, /function restoreLoginAfterCallFailure\(\)[\s\S]*?clearConnectionTimeouts\(\)/);
+    assert.match(source, /function resetVideoFrame\(\)[\s\S]*?clearConnectionTimeouts\(\)/);
+});
