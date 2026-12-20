@@ -74,3 +74,13 @@ The existing permission-flow plan documents an important functional correction: 
 ## Exit criteria for this stage
 
 The skill foundation is ready for reuse. The next deliverable is the full audit plus three detailed design concepts. No visual implementation should begin until one concept is selected.
+
+
+## Design direction decision and implementation update
+
+- Approved direction: **B + C — Studio Call composition with RemoteVM brand identity**.
+- Implementation branch: `design/remotevm-video-call-system`.
+- Source updates: `index.html`, `help.html`, and `404.html`.
+- Design tokens and protected behavior: `REMOTEVM-CALL-DESIGN-SYSTEM.md`.
+- No production deploy or merge to `main` performed.
+- Visual QA remains pending until browser-rendered desktop/mobile screenshots and interaction checks are available.
