@@ -159,3 +159,47 @@ test('leaving a call keeps saved room and user records available for reuse', () 
     assert.match(source, /function populatePreviousRooms\(\)[\s\S]*?roomInput\.value = room\.roomId/);
     assert.match(source, /function selectAction\(action\)[\s\S]*?generateRoomId\(\)/);
 });
+
+
+test('all UI and host-preload helpers are declared, not merely referenced', () => {
+    for (const name of [
+        'toggleAccordion', 'togglePasswordVisibility', 'restrictInput',
+        'selectAction', 'generateRoomId', 'backToActionSelection',
+        'preloadHostCallFrame', 'failHostFramePreload'
+    ]) {
+        assert.match(source, new RegExp('function\\s+' + name + '\\\\s*\\\\('), name + ' must have a function declaration');
+    }
+});
+
+test('selecting a saved host room restores its values and starts a fresh preload', () => {
+    const populateStart = source.indexOf('function populatePreviousRooms()');
+    const populateEnd = source.indexOf('async function createCall()', populateStart);
+    const populateBody = source.slice(populateStart, populateEnd);
+    assert.match(populateBody, /callInfo = \\{ roomId: room\\.roomId, password: room\\.password/);
+    assert.match(populateBody, /userInfo = \\{ name: room\\.name \\}/);
+    assert.match(populateBody, /preloadHostCallFrame\\(room\\.hostLink\\)/);
+    assert.match(populateBody, /passwordInput\\) passwordInput\\.value = room\\.password/);
+});
+
+test('leave and UI reset preserve the saved room store for later selection', () => {
+    const leaveStart = source.indexOf('function leaveCall()');
+    const leaveEnd = source.indexOf('function showToast()', leaveStart);
+    const leaveBody = source.slice(leaveStart, leaveEnd);
+    const resetStart = source.indexOf('function resetUI()');
+    const resetEnd = source.indexOf('function isTrustedCallLink()', resetStart);
+    const resetBody = source.slice(resetStart, resetEnd);
+    assert.doesNotMatch(leaveBody, /localStorage\\.(removeItem|clear)\\(/);
+    assert.doesNotMatch(resetBody, /localStorage\\.(removeItem|clear)\\(/);
+    assert.match(leaveBody, /resetUI\\(\\)/);
+    assert.match(resetBody, /resetVideoFrame\\(\\)/);
+    assert.match(source, /localStorage\\.setItem\\('savedRooms', JSON\\.stringify\\(\\{ version: 2, rooms: updated \\}\\)\\)/);
+});
+
+test('saved passwords are restored to the matching create or join form', () => {
+    const loadStart = source.indexOf('function loadStoredData()');
+    const loadEnd = source.indexOf('function saveToLocalStorage()', loadStart);
+    const loadBody = source.slice(loadStart, loadEnd);
+    assert.match(loadBody, /password: typeof storedCallInfo\\.password === 'string'/);
+    assert.match(loadBody, /callInfo\\.role === 'host'.*callInfo\\.password/);
+    assert.match(loadBody, /callInfo\\.role === 'guest'.*callInfo\\.password/);
+});
