@@ -80,3 +80,62 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
     assert.match(loaderBody, /clearIframeLoadTimeout\(\)/);
     assert.match(source, /function restoreLoginAfterCallFailure\(\)[\s\S]*?clearIframeLoadTimeout\(\)/);
 });
+
+
+test('host preload state is cleared when a call iframe is reset', () => {
+    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\\s\\S]*?\\n        \}/);
+    assert.ok(helper, 'host preload reset helper must exist');
+
+    const cleared = [];
+    const enterButton = {
+        disabled: false,
+        attributes: {},
+        setAttribute(name, value) { this.attributes[name] = value; }
+    };
+    const context = {
+        hostFramePreloadTimeout: 42,
+        hostFramePreloadState: 'ready',
+        hostFramePreloadUrl: 'https://server.online-exam.ir/?room=old-room&host',
+        window: { clearTimeout(id) { cleared.push(id); } },
+        document: { getElementById(id) { return id === 'enterCallBtn' ? enterButton : null; } }
+    };
+    vm.runInNewContext(helper[0] + '; resetHostFramePreloadState();', context);
+
+    assert.deepEqual(cleared, [42]);
+    assert.equal(context.hostFramePreloadTimeout, null);
+    assert.equal(context.hostFramePreloadState, 'idle');
+    assert.equal(context.hostFramePreloadUrl, '');
+    assert.equal(enterButton.disabled, true);
+    assert.equal(enterButton.attributes['aria-disabled'], 'true');
+});
+
+test('resetting the iframe detaches old callbacks without navigating to an empty URL', () => {
+    const resetStart = source.indexOf('function resetVideoFrame()');
+    const resetEnd = source.indexOf('function leaveCall()', resetStart);
+    const resetBody = source.slice(resetStart, resetEnd);
+    assert.match(resetBody, /resetHostFramePreloadState\(\)/);
+    assert.match(resetBody, /oldIframe\.onload = null/);
+    assert.match(resetBody, /oldIframe\.onerror = null/);
+    assert.match(resetBody, /oldIframe\.remove\(\)/);
+    assert.doesNotMatch(resetBody, /oldIframe\.src\s*=\s*['"]['"]/);
+});
+
+test('re-enter does not depend on the iframe src string after its load event', () => {
+    const enterStart = source.indexOf('async function enterCall()');
+    const enterEnd = source.indexOf('async function joinCall()', enterStart);
+    const enterBody = source.slice(enterStart, enterEnd);
+    assert.match(enterBody, /hostFramePreloadState !== 'ready'/);
+    assert.match(enterBody, /!iframe/);
+    assert.doesNotMatch(enterBody, /!iframe\.src/);
+});
+
+test('leaving a call keeps saved room and user records available for reuse', () => {
+    const leaveStart = source.indexOf('function leaveCall()');
+    const leaveEnd = source.indexOf('function showToast()', leaveStart);
+    const leaveBody = source.slice(leaveStart, leaveEnd);
+    assert.match(leaveBody, /callInfo = \{\}/);
+    assert.match(leaveBody, /userInfo = \{\}/);
+    assert.doesNotMatch(leaveBody, /localStorage\.removeItem/);
+    assert.match(source, /function populatePreviousRooms\(\)[\\s\\S]*?roomIdInput\.value = room\.roomId/);
+    assert.match(source, /function selectAction\(action\)[\\s\\S]*?generateRoomId\(\)/);
+});
