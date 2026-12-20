@@ -56,7 +56,7 @@
  --rv-ink:#effaff;--rv-muted:#91a8b8;--rv-dim:#6f8798;
  --rv-cyan:#50e4ef;--rv-mint:#79f2c0;--rv-violet:#9d8cff;--rv-blue:#3984ff;
  --rv-line:rgba(137,199,220,.17);--rv-line-strong:rgba(80,228,239,.42);
- --rv-danger:#ff777d;--rv-warn:#f4c76d;
+ --rv-danger:#ff777d;--danger:var(--rv-danger);--info:var(--rv-cyan);--success:var(--rv-mint);--warning:var(--rv-warn);--rv-warn:#f4c76d;
  --rv-r-sm:8px;--rv-r-control:11px;--rv-r-panel:18px;
  --rv-shadow:0 24px 64px rgba(0,0,0,.28);
  --rv-fast:160ms;--rv-base:220ms;
@@ -91,8 +91,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 .action-btn:first-child{border-top:1px solid var(--rv-line)}
 .action-btn:hover,.action-btn:focus-visible{padding-inline:28px 16px;background:rgba(80,228,239,.045)}
 .action-btn>i{grid-column:1;grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--rv-line);border-radius:12px;background:rgba(80,228,239,.05);color:var(--rv-cyan);font-size:1.15rem}
-.action-btn h3{align-self:end;margin:0;color:var(--rv-ink);font-size:1rem;font-weight:750;line-height:1.8}
-.action-btn p{align-self:start;margin:2px 0 0;color:var(--rv-muted);font-size:.84rem;line-height:1.8}
+.action-btn .action-title{align-self:end;margin:0;color:var(--rv-ink);font-size:1rem;font-weight:750;line-height:1.8}
+.action-btn .action-description{align-self:start;margin:2px 0 0;color:var(--rv-muted);font-size:.84rem;line-height:1.8}
 .form-section{display:none;padding:0}.form-section.active{display:block}
 .form-section h2{margin:0 0 20px!important;color:var(--rv-ink)!important;font-size:1.25rem!important;font-weight:750}
 .accordion{margin-bottom:18px}
@@ -269,13 +269,13 @@ button,a{-webkit-tap-highlight-color:transparent}
                 <div class="action-buttons">
                     <button type="button" class="action-btn" onclick="selectAction('create')" aria-label="ایجاد تماس جدید">
                         <i class="fas fa-plus-circle"></i>
-                        <h3>ایجاد تماس جدید</h3>
-                        <p>یک اتاق تماس جدید ایجاد کنید</p>
+                        <span class="action-title">ایجاد تماس جدید</span>
+                        <span class="action-description">یک اتاق تماس جدید ایجاد کنید</span>
                     </button>
                     <button type="button" class="action-btn" onclick="selectAction('join')" aria-label="پیوستن به تماس">
                         <i class="fas fa-sign-in-alt"></i>
-                        <h3>پیوستن به تماس</h3>
-                        <p>با شناسه و رمز تماس به اتاق بپیوندید</p>
+                        <span class="action-title">پیوستن به تماس</span>
+                        <span class="action-description">با شناسه و رمز تماس به اتاق بپیوندید</span>
                     </button>
                 </div>
             </section>
