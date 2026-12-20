@@ -12,26 +12,48 @@ assert.ok(helper && serverUrl && signalingUrl, 'URL builder and its constants mu
 const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
     '; const SIGNALING_URL = ' + JSON.stringify(signalingUrl[1]) + '; ' + helper[0] + '\nbuildCallUrl;';
 const buildCallUrl = vm.runInNewContext(vmSource, { URL });
-test('encodes WSS and room parameters using URLSearchParams', () => {
-    const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
+
+test('encodes WSS, proxy, room and password parameters', () => {
+    const result = new URL(buildCallUrl(['proxy', 'room=room-123', 'p=a&b', 'minipreview']));
     assert.equal(result.origin, 'https://server.remotevm.ir');
     assert.equal(result.searchParams.get('wss'), 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws');
+    assert.equal(result.searchParams.has('proxy'), true);
     assert.equal(result.searchParams.get('room'), 'room-123');
     assert.equal(result.searchParams.get('p'), 'a&b');
     assert.equal(result.searchParams.has('minipreview'), true);
 });
 
-test('host-only flags are absent from guest invitation parameters', () => {
-    const result = new URL(buildCallUrl(['room=guest-room']));
-    assert.equal(result.searchParams.has('host'), false);
-    assert.equal(result.searchParams.has('proxy'), false);
+test('host URL includes proxy and host while guest URL includes proxy but not host', () => {
+    const host = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
+    const guest = new URL(buildCallUrl(['proxy', 'room=guest-room']));
+    for (const url of [host, guest]) {
+        assert.equal(url.searchParams.has('proxy'), true);
+        assert.equal(url.searchParams.get('wss'), signalingUrl[1]);
+    }
+    assert.equal(host.searchParams.has('host'), true);
+    assert.equal(host.searchParams.get('room'), 'host-room');
+    assert.equal(guest.searchParams.has('host'), false);
+    assert.equal(guest.searchParams.get('room'), 'guest-room');
 });
 
-test('host URL parameters remain representable', () => {
-    const result = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
-    assert.equal(result.searchParams.has('proxy'), true);
-    assert.equal(result.searchParams.has('host'), true);
-    assert.equal(result.searchParams.get('room'), 'host-room');
+test('all generated guest links include proxy and never host privilege', () => {
+    const createStart = source.indexOf('async function createCall()');
+    const createEnd = source.indexOf('async function enterCall()', createStart);
+    const createBody = source.slice(createStart, createEnd);
+    assert.match(createBody, /const inviteParams = \[`proxy`, `room=\$\{roomId\}`\]/);
+    assert.doesNotMatch(createBody, /inviteParams\.push\(`host`\)/);
+
+    const joinStart = source.indexOf('async function joinCall()');
+    const joinEnd = source.indexOf('function restoreLoginAfterCallFailure()', joinStart);
+    const joinBody = source.slice(joinStart, joinEnd);
+    assert.match(joinBody, /const linkParams = \[`proxy`, `room=\$\{callInfo\.roomId\}`\]/);
+    assert.doesNotMatch(joinBody, /linkParams\.push\(`host`\)/);
+
+    const copyStart = source.indexOf('function copyRoomLink()');
+    const copyEnd = source.indexOf('function startCallTimer()', copyStart);
+    const copyBody = source.slice(copyStart, copyEnd);
+    assert.match(copyBody, /const linkParams = \[`proxy`, `room=\$\{callInfo\.roomId\}`\]/);
+    assert.doesNotMatch(copyBody, /linkParams\.push\(`host`\)/);
 });
 
 test('room passwords are not persisted and display names are not injected as HTML', () => {
@@ -50,13 +72,4 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
     assert.match(loaderBody, /attemptId !== callAttemptId/);
     assert.match(loaderBody, /clearIframeLoadTimeout\(\)/);
     assert.match(source, /function restoreLoginAfterCallFailure\(\)[\s\S]*?clearIframeLoadTimeout\(\)/);
-});
-
-test('invitation generation uses guest parameters rather than host privileges', () => {
-    const createStart = source.indexOf('async function createCall()');
-    const createEnd = source.indexOf('async function enterCall()', createStart);
-    const createBody = source.slice(createStart, createEnd);
-    assert.match(createBody, /const inviteParams = \[\`room=\$\{roomId\}\`\]/);
-    assert.doesNotMatch(createBody, /inviteParams\.push\(\`host\`\)/);
-    assert.doesNotMatch(createBody, /inviteParams\.push\(\`proxy\`\)/);
 });
