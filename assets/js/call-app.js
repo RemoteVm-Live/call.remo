@@ -24,6 +24,21 @@
             return url.toString();
         }
 
+        function readStoredJson(key, fallbackValue) {
+            try {
+                const rawValue = localStorage.getItem(key);
+                if (!rawValue) return fallbackValue;
+                const parsedValue = JSON.parse(rawValue);
+                return parsedValue === null ? fallbackValue : parsedValue;
+            } catch (error) {
+                console.warn(`Discarding invalid local storage value: ${key}`, error);
+                try { localStorage.removeItem(key); } catch (storageError) {
+                    console.warn('Unable to remove invalid local storage value:', storageError);
+                }
+                return fallbackValue;
+            }
+        }
+
         function clearIframeLoadTimeout() {
             if (iframeLoadTimeout !== null) {
                 window.clearTimeout(iframeLoadTimeout);
@@ -120,9 +135,9 @@
 
         function loadStoredData() {
             try {
-                const storedCallInfo = JSON.parse(localStorage.getItem('callInfo') || '{}') || {};
-                const storedUserInfo = JSON.parse(localStorage.getItem('userInfo') || '{}') || {};
-                const legacyRooms = JSON.parse(localStorage.getItem('previousRooms') || '[]');
+                const storedCallInfo = readStoredJson('callInfo', {});
+                const storedUserInfo = readStoredJson('userInfo', {});
+                const legacyRooms = readStoredJson('previousRooms', []);
                 callInfo = {
                     roomId: typeof storedCallInfo.roomId === 'string' ? storedCallInfo.roomId : '',
                     miniPreview: Boolean(storedCallInfo.miniPreview)
@@ -166,7 +181,7 @@
                 callInfo.miniPreview = Boolean((miniPreviewCreate && miniPreviewCreate.checked) || (miniPreviewJoin && miniPreviewJoin.checked));
                 localStorage.setItem('callInfo', JSON.stringify({ roomId: callInfo.roomId || '', miniPreview: Boolean(callInfo.miniPreview) }));
                 localStorage.setItem('userInfo', JSON.stringify({ name: userInfo.name || '' }));
-                const storedRooms = JSON.parse(localStorage.getItem('previousRooms') || '[]');
+                const storedRooms = readStoredJson('previousRooms', []);
                 const safeRooms = (Array.isArray(storedRooms) ? storedRooms : [])
                     .filter(room => room && room.roomId !== callInfo.roomId)
                     .filter(room => /^[a-zA-Z0-9]{6,20}$/.test(room.roomId || '') && /^[a-zA-Z0-9]+$/.test(room.name || ''))
@@ -190,7 +205,7 @@
                 }
                 createContainer.innerHTML = '';
                 joinContainer.innerHTML = '';
-                const storedRooms = JSON.parse(localStorage.getItem('previousRooms') || '[]');
+                const storedRooms = readStoredJson('previousRooms', []);
                 storedRooms.forEach(room => {
                     if (!room.roomId || !room.name) return; // Skip invalid entries
                     const createDiv = document.createElement('div');
