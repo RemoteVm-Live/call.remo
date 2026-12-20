@@ -61,3 +61,16 @@ These are design specifications for selection, not implemented screens. All thre
 **Recommend Direction B — Studio Call**, with a brand-validation pass from Direction C. It directly addresses the central failure of the current UI: the product should feel like a communication tool, not a generic SaaS form. The call stage should become the visual anchor while the entry journey stays compact and task-first.
 
 Do not begin implementation until the user selects A, B, or C (or requests a defined hybrid). Once selected, inspect actual brand assets and fonts, then freeze the design tokens and page-level specifications.
+
+
+## Decision — selected direction
+
+The user selected **B + C (Studio Call + RemoteVM brand)**. This is now the approved visual direction for implementation on `design/remotevm-video-call-system`.
+
+The selected direction combines:
+- Studio Call's restrained, editorial, video-first composition.
+- RemoteVM's existing near-black navy, cyan, mint, violet, and Vazirmatn brand language.
+- No generic SaaS card grid, ornamental glow, or fabricated logo.
+- Existing call behavior and cross-origin media-permission boundaries remain protected.
+
+Implementation status is tracked in `REMOTEVM-CALL-DESIGN-SYSTEM.md`.
