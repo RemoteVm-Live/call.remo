@@ -173,7 +173,10 @@
                 callInfo = {
                     roomId: typeof storedCallInfo.roomId === 'string' ? storedCallInfo.roomId : '',
                     password: typeof storedCallInfo.password === 'string' ? storedCallInfo.password : '',
-                    miniPreview: Boolean(storedCallInfo.miniPreview)
+                    miniPreview: Boolean(storedCallInfo.miniPreview),
+                    role: ['host', 'guest'].includes(storedCallInfo.role) ? storedCallInfo.role : 'host',
+                    hostLink: typeof storedCallInfo.hostLink === 'string' ? storedCallInfo.hostLink : '',
+                    guestLink: typeof storedCallInfo.guestLink === 'string' ? storedCallInfo.guestLink : ''
                 };
                 userInfo = { name: typeof storedUserInfo.name === 'string' ? storedUserInfo.name : '' };
                 getSavedRooms();
@@ -191,8 +194,8 @@
                 if (miniPreviewJoin) miniPreviewJoin.checked = callInfo.miniPreview;
                 const createPassword = document.getElementById('roomPassword');
                 const joinPassword = document.getElementById('joinRoomPassword');
-                if (createPassword) createPassword.value = callInfo.password || '';
-                if (joinPassword) joinPassword.value = callInfo.password || '';
+                if (createPassword) createPassword.value = callInfo.role === 'host' ? (callInfo.password || '') : '';
+                if (joinPassword) joinPassword.value = callInfo.role === 'guest' ? (callInfo.password || '') : '';
             } catch (error) {
                 console.error('Error in loadStoredData:', error);
                 showToast('خطا در بارگذاری داده‌های ذخیره‌شده', 'error');
