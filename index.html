@@ -811,6 +811,21 @@ body {
   border-radius: 15px;
   background: rgba(5,13,26,.45);
 }
+/* Keep long room URLs inside the share card at every viewport width. */
+#roomLinkItem { align-items: flex-start; gap: .65rem; min-width: 0; }
+#roomLinkItem .info-label { flex: 0 0 auto; white-space: nowrap; }
+#roomLinkDisplay {
+  flex: 1 1 0; min-width: 0; max-width: 100%;
+  direction: ltr; text-align: left;
+  overflow-wrap: anywhere; word-break: break-word; line-height: 1.7;
+}
+#roomLinkItem .copy-btn { flex: 0 0 auto; margin: 0; }
+@media (max-width: 480px) {
+  #roomLinkItem { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  #roomLinkItem .info-label { grid-column: 1 / -1; }
+  #roomLinkDisplay { grid-column: 1; grid-row: 2; }
+  #roomLinkItem .copy-btn { grid-column: 2; grid-row: 2; }
+}
 .success-icon { color: #34d399; }
 .call-header {
   min-height: 64px;
@@ -1025,7 +1040,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
                                 <span class="info-value" id="roomPassDisplay"></span>
                                 <button class="copy-btn" onclick="copyText('roomPassDisplay')"><i class="fas fa-copy"></i></button>
                             </div>
-                            <div class="info-item">
+                            <div class="info-item" id="roomLinkItem">
                                 <span class="info-label">لینک تماس:</span>
                                 <span class="info-value" id="roomLinkDisplay"></span>
                                 <button class="copy-btn" onclick="copyText('roomLinkDisplay')"><i class="fas fa-copy"></i></button>
@@ -1493,10 +1508,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     throw new Error('Missing call or user information');
                 }
 
-                const serverAvailable = await checkServerAvailability();
-                if (!serverAvailable) {
-                    throw new Error('Server is not available');
-                }
+                // Avoid a cross-origin HEAD/CORS preflight blocking the actual room page.
+                // The iframe load is handled below.
 
                 const { success, stream } = await checkMediaAccess();
                 if (!success) throw new Error('Media access failed');
@@ -1535,26 +1548,32 @@ button, a { -webkit-tap-highlight-color: transparent; }
                 if (!iframe) throw new Error('Video iframe not found');
                 iframe.src = callUrl;
 
+                let iframeSettled = false;
+                const iframeTimeout = window.setTimeout(() => {
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. اتصال اینترنت و سرور را بررسی و دوباره تلاش کنید.', loadingOverlay);
+                }, 30000);
+
                 iframe.onload = () => {
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    window.clearTimeout(iframeTimeout);
                     loadingOverlay.classList.remove('active');
                     startCallTimer();
-                    showToast('به تماس خوش آمدید!', 'success');
+                    showToast('صفحه تماس بارگذاری شد. اگر داخل صفحه خطایی می‌بینید، اطلاعات اتاق و دسترسی سرور را بررسی کنید.', 'success');
                 };
                 iframe.onerror = () => {
-                    throw new Error('Failed to load call iframe');
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    window.clearTimeout(iframeTimeout);
+                    handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
                 };
             } catch (error) {
                 console.error('Error in enterCall:', error);
                 loadingOverlay.classList.remove('active');
-                showToast('خطا در اتصال به تماس. لطفاً سرور یا اطلاعات را بررسی کنید.', 'error');
-                if (localStream) {
-                    localStream.getTracks().forEach(track => {
-                        track.stop();
-                        track.enabled = false;
-                    });
-                    localStream = null;
-                }
-                resetUI();
+                showToast('ورود به تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ پس از بررسی مجوزها و اتصال دوباره تلاش کنید.', 'error');
+                restoreLoginAfterCallFailure();
             }
         }
 
@@ -1605,10 +1624,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     return;
                 }
 
-                const serverAvailable = await checkServerAvailability();
-                if (!serverAvailable) {
-                    throw new Error('Server is not available');
-                }
+                // Avoid a cross-origin HEAD/CORS preflight blocking the actual room page.
+                // The iframe load is handled below.
 
                 const { success, stream } = await checkMediaAccess();
                 if (!success) throw new Error('Media access failed');
@@ -1651,27 +1668,68 @@ button, a { -webkit-tap-highlight-color: transparent; }
                 if (!iframe) throw new Error('Video iframe not found');
                 iframe.src = callUrl;
 
+                let iframeSettled = false;
+                const iframeTimeout = window.setTimeout(() => {
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. اتصال اینترنت و سرور را بررسی و دوباره تلاش کنید.', loadingOverlay);
+                }, 30000);
+
                 iframe.onload = () => {
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    window.clearTimeout(iframeTimeout);
                     loadingOverlay.classList.remove('active');
                     startCallTimer();
-                    showToast('به تماس خوش آمدید!', 'success');
+                    showToast('صفحه تماس بارگذاری شد. اگر داخل صفحه خطایی می‌بینید، اطلاعات اتاق و دسترسی سرور را بررسی کنید.', 'success');
                 };
                 iframe.onerror = () => {
-                    throw new Error('Failed to load call iframe');
+                    if (iframeSettled) return;
+                    iframeSettled = true;
+                    window.clearTimeout(iframeTimeout);
+                    handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
                 };
             } catch (error) {
                 console.error('Error in joinCall:', error);
                 loadingOverlay.classList.remove('active');
-                showToast('خطا در اتصال به تماس. لطفاً سرور یا اطلاعات را بررسی کنید.', 'error');
-                if (localStream) {
-                    localStream.getTracks().forEach(track => {
-                        track.stop();
-                        track.enabled = false;
-                    });
-                    localStream = null;
-                }
-                resetUI();
+                showToast('ورود به تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ پس از بررسی مجوزها و اتصال دوباره تلاش کنید.', 'error');
+                restoreLoginAfterCallFailure();
             }
+        }
+
+        function restoreLoginAfterCallFailure() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loginScreen = document.getElementById('loginScreen');
+            const callContainer = document.getElementById('callContainer');
+            const callInfoElement = document.getElementById('callInfo');
+            const leaveCallBtn = document.getElementById('leaveCallBtn');
+            const copyRoomLinkBtn = document.getElementById('copyRoomLinkBtn');
+
+            if (loadingOverlay) loadingOverlay.classList.remove('active');
+            if (loginScreen) loginScreen.style.display = 'flex';
+            if (callContainer) callContainer.classList.remove('active');
+            if (callInfoElement) callInfoElement.style.display = 'none';
+            if (leaveCallBtn) leaveCallBtn.classList.remove('active');
+            if (copyRoomLinkBtn) copyRoomLinkBtn.style.display = 'none';
+
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            callStartTime = null;
+
+            if (localStream) {
+                localStream.getTracks().forEach(track => track.stop());
+                localStream = null;
+            }
+            resetVideoFrame();
+        }
+
+        function handleCallLoadFailure(message, loadingOverlay) {
+            console.error('Call iframe failed to load:', message);
+            if (loadingOverlay) loadingOverlay.classList.remove('active');
+            restoreLoginAfterCallFailure();
+            showToast(message, 'error');
         }
 
         function resetVideoFrame() {
