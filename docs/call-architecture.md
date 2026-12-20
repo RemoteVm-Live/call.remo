@@ -15,11 +15,11 @@ The current parent implementation can reliably observe only the first two. It mu
 
 ## URL contract
 
-- Host iframe URL: `room`, `host`, optional `p`, optional `minipreview`, and `wss` (no `proxy` parameter).
-- Guest invitation URL: `room`, optional `p`, optional `minipreview`, and `wss` (no `proxy` parameter).
+- Host iframe URL: `room`, `host`, optional `p`, and optional `minipreview`; it must not include `proxy` or `wss`.
+- Guest invitation URL: `room`, optional `p`, and optional `minipreview`; it must not include `proxy` or `wss`.
 - The invitation shown to users and copied from the in-call menu must be the guest URL, never the host URL.
 - `buildCallUrl()` uses `URL` and `URLSearchParams`; do not concatenate user-controlled values into a query string.
-- The Hucanna relay is configured in `SIGNALING_URL`. A generated URL does not prove that the signaling service accepts or uses this parameter.
+- Signaling selection is not overridden by client-generated query parameters; the destination service must use its own configured/default signaling path.
 
 ## Local persistence policy
 
