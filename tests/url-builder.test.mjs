@@ -4,8 +4,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
-    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\s\S]*?hostFramePreloadUrl = '';[\s\S]*?\}/);
-const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
+    const helperStart = source.indexOf('function resetHostFramePreloadState()');
+    const helperEnd = source.indexOf('function resetVideoFrame()', helperStart);
+    const helper = source.slice(helperStart, helperEnd).trim();
+    assert.ok(helperStart >= 0 && helperEnd > helperStart, 'host preload reset helper must exist');
 
 assert.ok(helper && serverUrl, 'URL builder and server origin must exist in the application source');
 const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
@@ -99,7 +101,7 @@ test('host preload state is cleared when a call iframe is reset', () => {
         window: { clearTimeout(id) { cleared.push(id); } },
         document: { getElementById(id) { return id === 'enterCallBtn' ? enterButton : null; } }
     };
-    vm.runInNewContext(helper[0] + '; resetHostFramePreloadState();', context);
+    vm.runInNewContext(helper + '; resetHostFramePreloadState();', context);
 
     assert.deepEqual(cleared, [42]);
     assert.equal(context.hostFramePreloadTimeout, null);
