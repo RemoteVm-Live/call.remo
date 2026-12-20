@@ -1,58 +1,62 @@
 # Implementation and Quality Gates
 
-## Preflight
-Before editing:
-- Confirm repository, branch, HEAD, and working-tree state.
-- Read current implementation and existing project plans.
-- Identify all scripts, inline handlers, selectors, storage keys, endpoints, and iframe attributes relevant to the target.
-- Record protected contracts and current behavior.
-- Do not overwrite or reformat unrelated code.
+## Preflight and preservation
+- Confirm repository, branch, HEAD, and working-tree state before editing.
+- Read the current implementation, skill, design docs, and relevant history.
+- Inventory handlers, selectors, storage keys, endpoints, iframe attributes, permissions, routes, and state transitions.
+- Record protected contracts and baseline behavior.
+- Preserve unrelated, ignored, and local files. Do not reformat unrelated code.
 
-## Change strategy
-- Prefer scoped, semantic HTML and maintainable CSS.
-- Avoid adding frameworks, build tooling, or dependencies unless justified and approved.
-- Keep CSS tokens centralized.
-- Avoid duplicated override layers; consolidate obsolete styles when safe.
-- Do not change business logic during a visual-only task.
-- If functional changes become necessary, separate them and explain why before implementation.
-- Keep all user-visible controls functional; do not create decorative fake controls.
+## Design quality gates
+Before implementation, attach:
+- evidence ledger (actual assets, fonts, tokens, components, content, states)
+- user journey and source-backed audit findings
+- product-specific visual thesis
+- desktop and mobile composition maps
+- token/type/layout specification
+- anti-slop checklist with PASS/FLAG and evidence for every applicable item
+- explicit rationale for any technique that resembles a known AI-default pattern
+
+Reject proposals that could be transferred to an unrelated SaaS product by changing only the logo and accent color.
+
+## Implementation
+- Prefer scoped semantic HTML and maintainable CSS.
+- Avoid frameworks, build tooling, and dependencies unless justified and approved.
+- Keep semantic tokens centralized and grounded in existing assets/styles.
+- Do not change business logic during visual-only tasks.
+- Do not create decorative fake controls or visual-only states.
+- Preserve RTL/LTR behavior and Persian text legibility.
 
 ## Regression checks
-Verify, as applicable:
-- Create room and join room.
-- Validation and password behavior.
-- Room data persistence and copy/share.
-- Loading, success, error, retry, and timeout states.
-- Iframe URL, permissions, and fullscreen behavior.
-- Camera/microphone permission delegation remains unchanged.
-- Navigation and help links.
-- No console errors or unhandled promise rejections.
-- No horizontal overflow at required viewports.
+Verify as applicable:
+- create room and join room
+- validation, password visibility, and persistence
+- room data copy/share
+- loading, success, error, retry, and timeout states
+- iframe URL, permissions, and fullscreen behavior
+- camera/microphone permission delegation and recovery
+- navigation and help links
+- console errors and unhandled promise rejections
+- horizontal overflow at target viewports
 
-## Visual QA evidence
-A valid visual QA report requires actual rendered screenshots. For each screenshot record:
+## Rendered visual QA
+A valid visual QA report requires real browser screenshots. Capture desktop and mobile, plus relevant states (default, form, validation, room-created, loading/error, and active call when accessible).
+
+For every capture record:
 - URL/route and state
 - viewport dimensions and device scale factor
 - browser/environment
-- screenshot path
-- what was inspected
+- screenshot path or artifact reference
+- exact aspects inspected and findings
 
-Capture desktop and mobile, plus relevant states (default, form, validation, room-created, loading/error, active call when accessible). Compare against the selected approved design reference at the same viewport and state.
+Run a maximum of three focused critique/fix/re-render cycles. Compare screenshots against the approved composition and real product content, not against vague adjectives. Inspect alignment, hierarchy, density, typography, line wrapping, clipping, focus, contrast, and responsive behavior.
 
-If browser capture or cross-origin call inspection is unavailable, state the blocker and mark that portion unverified. Never claim visual QA passed from source code alone.
+If browser capture or cross-origin call inspection is unavailable, mark the relevant item UNVERIFIED and state the blocker. Source code, passing tests, and unchanged JavaScript are not visual evidence.
 
-## Severity
-- P0: core task blocked, severe accessibility failure, or broken layout.
-- P1: major usability regression or clear visual mismatch in a primary flow.
-- P2: moderate responsive, hierarchy, or state inconsistency.
+## Severity and release gate
+- P0: core task blocked, deceptive state, severe accessibility failure, or broken layout.
+- P1: major usability regression or clear mismatch in a primary flow.
+- P2: moderate hierarchy, responsive, or state inconsistency.
 - P3: minor refinement.
 
-## Acceptance
-- No unapproved behavior/API/iframe contract changes.
-- No P0/P1 findings.
-- P2 findings fixed or explicitly accepted with rationale.
-- RTL and keyboard checks complete.
-- Reduced-motion behavior present.
-- Browser evidence exists for claims of visual verification.
-- Tests and manual checks are reported accurately.
-- Final report lists remaining limitations and exact changed files.
+No P0/P1 findings may remain for acceptance. P2 findings must be fixed or explicitly accepted with rationale. Never claim visual acceptance when any critical viewport/state remains unverified.
