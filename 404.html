@@ -1,377 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
-    <!-- SEO Meta Tags -->
-    <title>صفحه پیدا نشد - RemoteVM Call</title>
-    <meta name="description" content="صفحه‌ای که به دنبال آن هستید در RemoteVM Call پیدا نشد. به صفحه اصلی بازگردید یا راهنما را ببینید.">
-    <meta name="keywords" content="404, صفحه پیدا نشد, RemoteVM, کلاس آنلاین">
-    <meta name="author" content="RemoteVM">
-    <meta name="robots" content="noindex">
-    
-    <!-- Open Graph / Social Media -->
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="صفحه پیدا نشد - RemoteVM Call">
-    <meta property="og:description" content="صفحه‌ای که به دنبال آن هستید پیدا نشد. به صفحه اصلی RemoteVM Class بازگردید.">
-    <meta property="og:url" content="https://call.remotevm.ir/404">
-    <meta property="og:site_name" content="RemoteVM Call">
-    <meta property="og:locale" content="fa_IR">
-    
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-    
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    
-    <style>
-        /* ========================================
-           Root Variables & Reset - Dark Theme
-           ======================================== */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-color: #2563eb;
-            --secondary-color: #1e40af;
-            --dark-bg: #0f172a;
-            --card-bg: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --border-color: #334155;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --transition: all 0.3s ease;
-        }
-
-        /* Base Styles */
-        body {
-            font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, var(--dark-bg) 0%, var(--card-bg) 100%);
-            color: var(--text-primary);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
-            overflow-y: auto;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* Scrollbar Styles */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: var(--dark-bg);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-color);
-        }
-
-        /* ========================================
-           404 Container
-           ======================================== */
-        .error-container {
-            background: var(--card-bg);
-            border-radius: 20px;
-            padding: 3rem;
-            width: 100%;
-            max-width: 600px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 1px solid var(--border-color);
-            animation: slideUp 0.5s ease;
-        }
-
-        @keyframes slideUp {
-            from { transform: translateY(20px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        /* Error Icon */
-        .error-icon {
-            font-size: 5rem;
-            color: var(--danger);
-            margin-bottom: 1.5rem;
-            animation: shake 0.5s ease infinite alternate;
-        }
-
-        @keyframes shake {
-            0% { transform: translateX(-5px); }
-            100% { transform: translateX(5px); }
-        }
-
-        /* Error Title and Message */
-        .error-title {
-            font-size: 2.5rem;
-            color: var(--text-primary);
-            margin-bottom: 1rem;
-        }
-
-        .error-message {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-            line-height: 1.6;
-        }
-
-        /* Navigation Buttons */
-        .nav-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-top: 2rem;
-        }
-
-        .btn {
-            padding: 0.75rem 1.5rem;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            font-size: 1rem;
-            width: 100%;
-            max-width: 300px;
-            text-decoration: none;
-            color: white;
-        }
-
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
-        }
-
-        .btn:active {
-            transform: translateY(0);
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary-color);
-        }
-
-        .btn-secondary {
-            background: var(--border-color);
-            color: var(--text-primary);
-        }
-
-        .btn-secondary:hover {
-            background: #475569;
-        }
-
-        /* Logo Section */
-        .logo-section {
-            margin-top: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-
-        .logo-text {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--primary-color);
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            .error-container {
-                padding: 2rem;
-            }
-
-            .error-title {
-                font-size: 2rem;
-            }
-
-            .error-icon {
-                font-size: 4rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .error-container {
-                padding: 1.5rem;
-            }
-
-            .error-title {
-                font-size: 1.8rem;
-            }
-
-            .error-message {
-                font-size: 1rem;
-            }
-
-            .btn {
-                max-width: 100%;
-            }
-        }
-    
-/* ===== RemoteVM Premium Error UI: presentation-only layer ===== */
-:root {
-  color-scheme: dark;
-  --primary-color: #3b82f6;
-  --secondary-color: #2563eb;
-  --dark-bg: #080f1e;
-  --card-bg: #111d31;
-  --text-primary: #f3f7ff;
-  --text-secondary: #9aacc5;
-  --border-color: rgba(148,163,184,.18);
-}
-html { min-height: 100%; }
-body {
-  background:
-    radial-gradient(ellipse at 15% 12%, rgba(37,99,235,.2), transparent 40%),
-    radial-gradient(ellipse at 85% 85%, rgba(6,182,212,.1), transparent 36%),
-    var(--dark-bg);
-  padding: clamp(1rem, 4vw, 2.5rem);
-}
-.error-container {
-  max-width: 620px;
-  padding: clamp(1.5rem, 5vw, 3.25rem);
-  border-radius: 26px;
-  border: 1px solid rgba(148,163,184,.2);
-  background: linear-gradient(155deg, rgba(24,40,65,.97), rgba(12,23,41,.97));
-  box-shadow: 0 28px 80px rgba(0,0,0,.38);
-  backdrop-filter: blur(16px);
-}
-.error-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 104px; height: 104px;
-  margin-bottom: 1.25rem;
-  border-radius: 30px;
-  background: rgba(239,68,68,.1);
-  font-size: 3.5rem;
-  animation: none;
-}
-.error-title { font-size: clamp(1.65rem, 5vw, 2.4rem); line-height: 1.5; }
-.error-message { max-width: 44ch; margin-inline: auto; font-size: 1rem; line-height: 2; }
-.nav-buttons { align-items: center; gap: .75rem; }
-.btn {
-  min-height: 48px;
-  max-width: 340px;
-  border-radius: 12px;
-  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
-}
-.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 26px rgba(0,0,0,.25); filter: brightness(1.07); }
-.btn-primary { background: linear-gradient(135deg,#3b82f6,#2563eb); }
-.btn-secondary { background: rgba(51,65,85,.72); border: 1px solid rgba(148,163,184,.18); }
-.logo-section { justify-content: center; opacity: .9; }
-:where(button,a):focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-@media (max-width: 480px) {
-  .error-container { border-radius: 20px; }
-  .error-icon { width: 84px; height: 84px; border-radius: 24px; font-size: 2.8rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
-}
-
-/* RemoteVM Call brand-aligned recovery surface */
-:root {
-  color-scheme:dark;
-  --primary-color:#50e4ef;
-  --secondary-color:#3984ff;
-  --dark-bg:#050a11;
-  --card-bg:#0b1722;
-  --text-primary:#effaff;
-  --text-secondary:#91a8b8;
-  --border-color:rgba(137,199,220,.17);
-  --success:#79f2c0;
-  --warning:#f4c76d;
-  --danger:#ff777d;
-}
-body {
-  background:radial-gradient(ellipse at 50% 0%,rgba(80,228,239,.08),transparent 36rem),var(--dark-bg);
-  font-family:Vazirmatn,Tahoma,sans-serif;
-}
-.error-container {
-  max-width:560px;
-  border:1px solid var(--border-color);
-  border-radius:18px;
-  background:var(--card-bg);
-  box-shadow:0 24px 64px rgba(0,0,0,.28);
-  backdrop-filter:none;
-}
-.error-icon {
-  color:var(--primary-color);
-  background:rgba(80,228,239,.07);
-  border:1px solid rgba(80,228,239,.22);
-  animation:none;
-}
-.error-title { line-height:1.6; }
-.btn { min-height:48px; border-radius:10px; }
-.btn-primary { color:#041318; background:var(--primary-color); }
-.btn-secondary { background:transparent; border:1px solid var(--border-color); }
-.logo-text { color:var(--text-primary); }
-:where(a,button):focus-visible { outline:2px solid var(--primary-color); outline-offset:3px; }
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after { animation:none !important; transition-duration:.01ms !important; }
-}
-
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#050a11">
+  <title>صفحه پیدا نشد | RemoteVM Call</title>
+  <meta name="description" content="صفحه موردنظر در RemoteVM Call پیدا نشد. از اینجا می‌توانید به تماس یا راهنما برگردید.">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.0/dist/Vazirmatn-font-face.css">
+  <style>
+    *{box-sizing:border-box}
+    :root{color-scheme:dark;--bg:#050a11;--surface:#0b1722;--ink:#effaff;--muted:#91a8b8;--cyan:#50e4ef;--line:rgba(137,199,220,.17);--mint:#79f2c0}
+    html{min-height:100%;background:var(--bg)}
+    body{display:grid;min-height:100vh;place-items:center;margin:0;padding:24px;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;-webkit-font-smoothing:antialiased}
+    main{width:min(100%,760px);padding:clamp(26px,6vw,64px);border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+    .brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-size:.95rem;font-weight:800;text-decoration:none}
+    .brand-mark{display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(80,228,239,.42);border-radius:10px;color:var(--cyan);font-size:1rem}
+    .content{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:clamp(24px,5vw,58px);margin-top:clamp(36px,7vw,72px)}
+    .code{margin:0;color:var(--cyan);font-size:clamp(4.5rem,13vw,8.5rem);font-weight:800;line-height:1;letter-spacing:-.08em;font-variant-numeric:tabular-nums}
+    h1{margin:18px 0 8px;font-size:clamp(1.35rem,3vw,1.8rem);font-weight:750;line-height:1.7}
+    p{max-width:44ch;margin:0;color:var(--muted);font-size:.95rem;line-height:2.1}
+    .mark{display:grid;place-items:center;width:100%;aspect-ratio:1;border:1px solid var(--line);border-radius:50%;color:var(--cyan)}
+    .mark svg{width:42%;height:42%}
+    nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+    .button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border:1px solid var(--line);border-radius:9px;color:var(--ink);font:inherit;font-size:.88rem;font-weight:700;text-decoration:none;transition:background 160ms,border-color 160ms,color 160ms}
+    .button.primary{border-color:var(--cyan);background:var(--cyan);color:#041318}
+    .button.primary:hover{background:#82edf2}
+    .button.secondary:hover{border-color:rgba(80,228,239,.42);color:var(--cyan)}
+    :where(a):focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+    footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:#6f8798;font-size:.78rem}
+    @media(max-width:560px){body{padding:14px}main{padding:24px 20px;border-radius:14px}.content{grid-template-columns:1fr;gap:20px;margin-top:38px}.mark{display:none}.code{font-size:5rem}nav{display:grid;grid-template-columns:1fr}.button{width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
 </head>
 <body>
-    <div class="error-container">
-        <div class="error-icon">
-            <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <h1 class="error-title">404 - صفحه پیدا نشد!</h1>
-        <p class="error-message">
-            به نظر می‌رسد صفحه‌ای که به دنبال آن هستید وجود ندارد یا جابه‌جا شده است.<br>
-            نگران نباشید، می‌توانید به صفحه اصلی بازگردید یا از لینک‌های زیر استفاده کنید.
-        </p>
-        <div class="nav-buttons">
-            <a href="https://call.remotevm.ir/" class="btn btn-primary">
-                <i class="fas fa-home"></i> بازگشت به صفحه اصلی
-            </a>
-            <a href="/help.html" class="btn btn-secondary">
-                <i class="fas fa-book"></i> راهنما
-            </a>
-            <a href="https://about.remotevm.ir" class="btn btn-secondary">
-                <i class="fas fa-info-circle"></i> درباره ما
-            </a>
-        </div>
-        <div class="logo-section">
-            <i class="fas fa-video" style="font-size: 1.5rem; color: var(--primary-color);"></i>
-            <span class="logo-text">RemoteVM Class</span>
-        </div>
+  <main>
+    <a class="brand" href="https://call.remotevm.ir/" aria-label="RemoteVM Call، صفحه اصلی">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span>RemoteVM Call</span>
+    </a>
+    <div class="content">
+      <section aria-labelledby="error-title">
+        <p class="code" aria-label="خطای ۴۰۴">۴۰۴</p>
+        <h1 id="error-title">این صفحه در دسترس نیست.</h1>
+        <p>نشانی واردشده پیدا نشد یا ممکن است تغییر کرده باشد. می‌توانید به صفحه تماس برگردید یا راهنمای استفاده را باز کنید.</p>
+        <nav aria-label="مسیرهای بعدی">
+          <a class="button primary" href="https://call.remotevm.ir/">بازگشت به صفحه تماس</a>
+          <a class="button secondary" href="/help.html">مشاهده راهنما</a>
+        </nav>
+      </section>
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="7" y="14" width="50" height="36" rx="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M25 50v6m14-6v6M20 56h24M25 27l-5 5 5 5m14-10 5 5-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
     </div>
-
-    <script>
-        'use strict';
-
-        /* ========================================
-           Initialization
-           ======================================== */
-        document.addEventListener('DOMContentLoaded', function() {
-            console.log('RemoteVM Call 404 Page');
-        });
-    </script>
+    <footer>RemoteVM — تماس تصویری در مرورگر</footer>
+  </main>
 </body>
 </html>
