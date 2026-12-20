@@ -9,10 +9,9 @@ const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
 const signalingUrl = source.match(/const SIGNALING_URL = '([^']+)'/);
 
 assert.ok(helper && serverUrl && signalingUrl, 'URL builder and its constants must exist in the application source');
-const buildCallUrl = vm.runInNewContext(
-    \`const SERVER_URL = \${JSON.stringify(serverUrl[1])}; const SIGNALING_URL = \${JSON.stringify(signalingUrl[1])}; \${helper[0]}\nbuildCallUrl;\`,
-    { URL }
-);
+const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
+    '; const SIGNALING_URL = ' + JSON.stringify(signalingUrl[1]) + '; ' + helper[0] + '\nbuildCallUrl;';
+const buildCallUrl = vm.runInNewContext(vmSource, { URL });
 test('encodes WSS and room parameters using URLSearchParams', () => {
     const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
     assert.equal(result.origin, 'https://server.remotevm.ir');
