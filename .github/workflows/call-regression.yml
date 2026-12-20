@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/hucanna-signaling-link-generation
+      - feat/online-exam-server-migration
   pull_request:
     branches:
       - main
