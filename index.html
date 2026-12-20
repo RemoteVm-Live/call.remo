@@ -422,6 +422,17 @@ button,a{-webkit-tap-highlight-color:transparent}
         'use strict';
 
         const SERVER_URL = 'https://server.remotevm.ir';
+
+        // Append the Hucanna WebSocket signaling relay to every generated call URL.
+        // The server-side call application must support the "wss" query parameter.
+        function buildCallUrl(params) {
+            const newParams = `&${params.join('&')}`;
+            const paramsString = newParams.replace(
+                /^&/,
+                '&wss=wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws&'
+            );
+            return `${SERVER_URL}/?${paramsString.slice(1)}`;
+        }
         let callInfo = {};
         let userInfo = {};
         let localStream = null;
@@ -752,7 +763,7 @@ button,a{-webkit-tap-highlight-color:transparent}
                 const linkParams = [`proxy`, `room=${roomId}`, `host`];
                 if (password) linkParams.push(`p=${password}`);
                 if (miniPreview) linkParams.push(`minipreview`);
-                const link = `${SERVER_URL}/?${linkParams.join('&')}`;
+                const link = buildCallUrl(linkParams);
                 
                 roomIdDisplay.textContent = roomId;
                 roomPassDisplay.textContent = password || 'بدون رمز';
@@ -811,7 +822,7 @@ button,a{-webkit-tap-highlight-color:transparent}
                 const linkParams = [`proxy`, `room=${callInfo.roomId}`, `host`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const callUrl = `${SERVER_URL}/?${linkParams.join('&')}`;
+                const callUrl = buildCallUrl(linkParams);
                 const iframe = document.getElementById('mainVideoFrame');
                 if (!iframe) throw new Error('Video iframe not found');
 
@@ -927,7 +938,7 @@ button,a{-webkit-tap-highlight-color:transparent}
                 const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const callUrl = `${SERVER_URL}/?${linkParams.join('&')}`;
+                const callUrl = buildCallUrl(linkParams);
                 const iframe = document.getElementById('mainVideoFrame');
                 if (!iframe) throw new Error('Video iframe not found');
 
@@ -1114,7 +1125,7 @@ button,a{-webkit-tap-highlight-color:transparent}
                 const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const roomLink = `${SERVER_URL}/?${linkParams.join('&')}`;
+                const roomLink = buildCallUrl(linkParams);
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(roomLink)
                         .then(() => showToast('لینک تماس کپی شد!', 'success'))
