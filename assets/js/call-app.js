@@ -513,8 +513,8 @@
                 const userInfoDisplay = document.getElementById('userInfoDisplay');
                 const iframe = document.getElementById('mainVideoFrame');
 
-                if (!loginScreen || !callContainer || !callInfoElement || !leaveCallBtn || !copyRoomLinkBtn || !callNameDisplay || !userNameDisplay || !userInfoDisplay || !iframe || !iframe.src) {
-                    throw new Error('Preloaded call frame or required DOM elements are missing');
+                if (!loginScreen || !callContainer || !callInfoElement || !leaveCallBtn || !copyRoomLinkBtn || !callNameDisplay || !userNameDisplay || !userInfoDisplay || !iframe) {
+                    throw new Error('Required call interface elements are missing');
                 }
 
                 // Reuse the already loaded iframe. Media permissions remain managed by the call service.
@@ -681,9 +681,24 @@
             showToast(message, 'error');
         }
 
+        function resetHostFramePreloadState() {
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
+            hostFramePreloadState = 'idle';
+            hostFramePreloadUrl = '';
+            const enterButton = document.getElementById('enterCallBtn');
+            if (enterButton) {
+                enterButton.disabled = true;
+                enterButton.setAttribute('aria-disabled', 'true');
+            }
+        }
+
         function resetVideoFrame() {
             try {
                 clearIframeLoadTimeout();
+                resetHostFramePreloadState();
                 callAttemptId += 1;
                 const videoContainer = document.getElementById('videoContainer');
                 if (!videoContainer) {
@@ -692,7 +707,9 @@
                 }
                 const oldIframe = document.getElementById('mainVideoFrame');
                 if (oldIframe) {
-                    oldIframe.src = '';
+                    // Detach pending callbacks before removing the old browsing context.
+                    oldIframe.onload = null;
+                    oldIframe.onerror = null;
                     oldIframe.remove();
                 }
                 const newIframe = document.createElement('iframe');
