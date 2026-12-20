@@ -73,6 +73,8 @@ test('saved room records persist passwords, role, and both rebuilt links', () =>
     assert.match(saveBody, /version: 2, rooms: updated/);
     assert.match(source, /function normalizeSavedRoom/);
     assert.match(source, /function getSavedRooms/);
+    assert.match(source, /function isTrustedCallLink/);
+    assert.match(source, /new URL\(value\)\.origin === new URL\(SERVER_URL\)\.origin/);
     assert.match(source, /role === 'host' \|\| room\.role === 'legacy'/);
     assert.match(source, /role === 'guest' \|\| room\.role === 'legacy'/);
     assert.doesNotMatch(source, /userInfoDisplay\.innerHTML/);
@@ -154,6 +156,6 @@ test('leaving a call keeps saved room and user records available for reuse', () 
     assert.match(leaveBody, /callInfo = \{\}/);
     assert.match(leaveBody, /userInfo = \{\}/);
     assert.doesNotMatch(leaveBody, /localStorage\.removeItem/);
-    assert.match(source, /function populatePreviousRooms\(\)[\s\S]*?roomIdInput\.value = room\.roomId/);
+    assert.match(source, /function populatePreviousRooms\(\)[\s\S]*?roomInput\.value = room\.roomId/);
     assert.match(source, /function selectAction\(action\)[\s\S]*?generateRoomId\(\)/);
 });
