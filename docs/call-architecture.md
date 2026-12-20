@@ -2,7 +2,7 @@
 
 ## Runtime boundary
 
-The GitHub Pages application is the room-entry and invitation shell. The actual media session runs on `https://server.remotevm.ir` inside a cross-origin iframe. The parent page therefore cannot inspect the iframe DOM, media permissions, WebRTC peer state, or its WebSocket connection.
+The GitHub Pages application is the room-entry and invitation shell. The actual media session runs on `https://server.online-exam.ir` inside a cross-origin iframe. The parent page therefore cannot inspect the iframe DOM, media permissions, WebRTC peer state, or its WebSocket connection.
 
 The parent must distinguish these milestones:
 
@@ -15,8 +15,8 @@ The current parent implementation can reliably observe only the first two. It mu
 
 ## URL contract
 
-- Host iframe URL: `proxy`, `room`, `host`, optional `p`, optional `minipreview`, and `wss`.
-- Guest invitation URL: `proxy`, `room`, optional `p`, optional `minipreview`, and `wss`.
+- Host iframe URL: `room`, `host`, optional `p`, optional `minipreview`, and `wss` (no `proxy` parameter).
+- Guest invitation URL: `room`, optional `p`, optional `minipreview`, and `wss` (no `proxy` parameter).
 - The invitation shown to users and copied from the in-call menu must be the guest URL, never the host URL.
 - `buildCallUrl()` uses `URL` and `URLSearchParams`; do not concatenate user-controlled values into a query string.
 - The Hucanna relay is configured in `SIGNALING_URL`. A generated URL does not prove that the signaling service accepts or uses this parameter.
@@ -39,7 +39,7 @@ window.parent.postMessage({
 }, 'https://call.remotevm.ir');
 ```
 
-The parent must accept messages only when both `event.origin === 'https://server.remotevm.ir'` and `event.source === iframe.contentWindow`, then validate the channel, version, and allowed state values. The service should emit explicit states such as `connecting`, `connected`, `disconnected`, and `error`. Do not trust arbitrary postMessage payloads.
+The parent must accept messages only when both `event.origin === 'https://server.online-exam.ir'` and `event.source === iframe.contentWindow`, then validate the channel, version, and allowed state values. The service should emit explicit states such as `connecting`, `connected`, `disconnected`, and `error`. Do not trust arbitrary postMessage payloads.
 
 This protocol is documentation only; it is not implemented by the remote signaling/media service in this repository.
 
