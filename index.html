@@ -541,8 +541,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 
         function loadStoredData() {
             try {
-                const storedCallInfo = JSON.parse(localStorage.getItem('callInfo') || '{}');
-                const storedUserInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+                const storedCallInfo = JSON.parse(localStorage.getItem('callInfo') || '{}') || {};
+                const storedUserInfo = JSON.parse(localStorage.getItem('userInfo') || '{}') || {};
                 const legacyRooms = JSON.parse(localStorage.getItem('previousRooms') || '[]');
                 callInfo = {
                     roomId: typeof storedCallInfo.roomId === 'string' ? storedCallInfo.roomId : '',
@@ -803,10 +803,10 @@ button,a{-webkit-tap-highlight-color:transparent}
                 userInfo = { name: userName };
                 saveToLocalStorage();
 
-                const linkParams = [`proxy`, `room=${roomId}`, `host`];
-                if (password) linkParams.push(`p=${password}`);
-                if (miniPreview) linkParams.push(`minipreview`);
-                const link = buildCallUrl(linkParams);
+                const inviteParams = [`room=${roomId}`];
+                if (password) inviteParams.push(`p=${password}`);
+                if (miniPreview) inviteParams.push(`minipreview`);
+                const link = buildCallUrl(inviteParams);
                 
                 roomIdDisplay.textContent = roomId;
                 roomPassDisplay.textContent = password || 'بدون رمز';
