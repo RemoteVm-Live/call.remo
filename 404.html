@@ -6,18 +6,18 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     
     <!-- SEO Meta Tags -->
-    <title>صفحه پیدا نشد - RemoteVM Class</title>
-    <meta name="description" content="صفحه‌ای که به دنبال آن هستید در RemoteVM Class پیدا نشد. به صفحه اصلی بازگردید یا از منو استفاده کنید.">
+    <title>صفحه پیدا نشد - RemoteVM Call</title>
+    <meta name="description" content="صفحه‌ای که به دنبال آن هستید در RemoteVM Call پیدا نشد. به صفحه اصلی بازگردید یا راهنما را ببینید.">
     <meta name="keywords" content="404, صفحه پیدا نشد, RemoteVM, کلاس آنلاین">
     <meta name="author" content="RemoteVM">
     <meta name="robots" content="noindex">
     
     <!-- Open Graph / Social Media -->
     <meta property="og:type" content="website">
-    <meta property="og:title" content="صفحه پیدا نشد - RemoteVM Class">
+    <meta property="og:title" content="صفحه پیدا نشد - RemoteVM Call">
     <meta property="og:description" content="صفحه‌ای که به دنبال آن هستید پیدا نشد. به صفحه اصلی RemoteVM Class بازگردید.">
-    <meta property="og:url" content="https://class.remotevm.ir/404">
-    <meta property="og:site_name" content="RemoteVM Class">
+    <meta property="og:url" content="https://call.remotevm.ir/404">
+    <meta property="og:site_name" content="RemoteVM Call">
     <meta property="og:locale" content="fa_IR">
     
     <!-- Favicon -->
@@ -292,6 +292,48 @@ body {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
 
+/* RemoteVM Call brand-aligned recovery surface */
+:root {
+  color-scheme:dark;
+  --primary-color:#50e4ef;
+  --secondary-color:#3984ff;
+  --dark-bg:#050a11;
+  --card-bg:#0b1722;
+  --text-primary:#effaff;
+  --text-secondary:#91a8b8;
+  --border-color:rgba(137,199,220,.17);
+  --success:#79f2c0;
+  --warning:#f4c76d;
+  --danger:#ff777d;
+}
+body {
+  background:radial-gradient(ellipse at 50% 0%,rgba(80,228,239,.08),transparent 36rem),var(--dark-bg);
+  font-family:Vazirmatn,Tahoma,sans-serif;
+}
+.error-container {
+  max-width:560px;
+  border:1px solid var(--border-color);
+  border-radius:18px;
+  background:var(--card-bg);
+  box-shadow:0 24px 64px rgba(0,0,0,.28);
+  backdrop-filter:none;
+}
+.error-icon {
+  color:var(--primary-color);
+  background:rgba(80,228,239,.07);
+  border:1px solid rgba(80,228,239,.22);
+  animation:none;
+}
+.error-title { line-height:1.6; }
+.btn { min-height:48px; border-radius:10px; }
+.btn-primary { color:#041318; background:var(--primary-color); }
+.btn-secondary { background:transparent; border:1px solid var(--border-color); }
+.logo-text { color:var(--text-primary); }
+:where(a,button):focus-visible { outline:2px solid var(--primary-color); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation:none !important; transition-duration:.01ms !important; }
+}
+
     </style>
 </head>
 <body>
@@ -305,10 +347,10 @@ body {
             نگران نباشید، می‌توانید به صفحه اصلی بازگردید یا از لینک‌های زیر استفاده کنید.
         </p>
         <div class="nav-buttons">
-            <a href="https://class.remotevm.ir" class="btn btn-primary">
+            <a href="https://call.remotevm.ir/" class="btn btn-primary">
                 <i class="fas fa-home"></i> بازگشت به صفحه اصلی
             </a>
-            <a href="https://remotevm.ir/remotevm-tut.html" class="btn btn-secondary">
+            <a href="/help.html" class="btn btn-secondary">
                 <i class="fas fa-book"></i> راهنما
             </a>
             <a href="https://about.remotevm.ir" class="btn btn-secondary">
@@ -316,7 +358,7 @@ body {
             </a>
         </div>
         <div class="logo-section">
-            <i class="fas fa-graduation-cap" style="font-size: 1.5rem; color: var(--primary-color);"></i>
+            <i class="fas fa-video" style="font-size: 1.5rem; color: var(--primary-color);"></i>
             <span class="logo-text">RemoteVM Class</span>
         </div>
     </div>
@@ -328,7 +370,7 @@ body {
            Initialization
            ======================================== */
         document.addEventListener('DOMContentLoaded', function() {
-            console.log('RemoteVM Class 404 Page');
+            console.log('RemoteVM Call 404 Page');
         });
     </script>
 </body>
