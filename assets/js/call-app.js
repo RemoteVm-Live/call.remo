@@ -2,7 +2,6 @@
 
         const SERVER_URL = 'https://server.online-exam.ir';
 
-        const SIGNALING_URL = 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws';
         let callInfo = {};
         let userInfo = {};
         let localStream = null;
@@ -18,12 +17,11 @@
 
         function buildCallUrl(params) {
             const url = new URL('/', SERVER_URL);
-            url.searchParams.set('wss', SIGNALING_URL);
             params.forEach(param => {
                 const separator = param.indexOf('=');
                 const key = separator === -1 ? param : param.slice(0, separator);
-                // The signaling relay is configured through wss; never emit the legacy proxy parameter.
-                if (key.toLowerCase() === 'proxy') return;
+                // Never emit legacy proxy or client-supplied signaling parameters.
+                if (['proxy', 'wss'].includes(key.toLowerCase())) return;
                 if (separator === -1) url.searchParams.set(key, '');
                 else url.searchParams.set(key, param.slice(separator + 1));
             });
