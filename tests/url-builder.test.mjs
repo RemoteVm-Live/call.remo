@@ -13,30 +13,28 @@ const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
     '; const SIGNALING_URL = ' + JSON.stringify(signalingUrl[1]) + '; ' + helper[0] + '\nbuildCallUrl;';
 const buildCallUrl = vm.runInNewContext(vmSource, { URL });
 
-test('encodes WSS, proxy, room and password parameters', () => {
-    const result = new URL(buildCallUrl(['proxy', 'room=room-123', 'p=a&b', 'minipreview']));
+test('encodes WSS, room and password parameters', () => {
+    const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
     assert.equal(result.origin, 'https://server.remotevm.ir');
     assert.equal(result.searchParams.get('wss'), 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws');
-    assert.equal(result.searchParams.has('proxy'), true);
     assert.equal(result.searchParams.get('room'), 'room-123');
     assert.equal(result.searchParams.get('p'), 'a&b');
     assert.equal(result.searchParams.has('minipreview'), true);
 });
 
-test('host URL includes proxy and host while guest URL includes proxy but not host', () => {
+test('host URL includes proxy while guest URL omits proxy and host', () => {
     const host = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
-    const guest = new URL(buildCallUrl(['proxy', 'room=guest-room']));
-    for (const url of [host, guest]) {
-        assert.equal(url.searchParams.has('proxy'), true);
-        assert.equal(url.searchParams.get('wss'), signalingUrl[1]);
-    }
+    const guest = new URL(buildCallUrl(['room=guest-room']));
+    assert.equal(host.searchParams.has('proxy'), true);
+    for (const url of [host, guest]) assert.equal(url.searchParams.get('wss'), signalingUrl[1]);
+    assert.equal(guest.searchParams.has('proxy'), false);
     assert.equal(host.searchParams.has('host'), true);
     assert.equal(host.searchParams.get('room'), 'host-room');
     assert.equal(guest.searchParams.has('host'), false);
     assert.equal(guest.searchParams.get('room'), 'guest-room');
 });
 
-test('all generated guest links include proxy and never host privilege', () => {
+test('all generated guest links omit proxy and host privilege', () => {
     const createStart = source.indexOf('async function createCall()');
     const createEnd = source.indexOf('async function enterCall()', createStart);
     const createBody = source.slice(createStart, createEnd);
