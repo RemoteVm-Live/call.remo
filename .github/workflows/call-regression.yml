@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feature/hucanna-signaling-link-generation
+      - fix/no-vpn-call-readiness
   pull_request:
     branches:
       - main
