@@ -30,3 +30,30 @@ test('host URL parameters remain representable', () => {
     assert.equal(result.searchParams.has('host'), true);
     assert.equal(result.searchParams.get('room'), 'host-room');
 });
+
+test('room passwords are not persisted and display names are not injected as HTML', () => {
+    const saveStart = source.indexOf('function saveToLocalStorage()');
+    const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
+    assert.ok(saveStart >= 0 && saveEnd > saveStart);
+    const saveBody = source.slice(saveStart, saveEnd);
+    assert.doesNotMatch(saveBody, /password/i);
+    assert.doesNotMatch(source, /userInfoDisplay\.innerHTML/);
+});
+
+test('call frame attempts invalidate stale callbacks and clear their timeout', () => {
+    const loaderStart = source.indexOf('function loadCallFrame(');
+    const loaderEnd = source.indexOf('function ', loaderStart + 12);
+    const loaderBody = source.slice(loaderStart, loaderEnd);
+    assert.match(loaderBody, /attemptId !== callAttemptId/);
+    assert.match(loaderBody, /clearIframeLoadTimeout\(\)/);
+    assert.match(source, /function restoreLoginAfterCallFailure\(\)[\s\S]*?clearIframeLoadTimeout\(\)/);
+});
+
+test('invitation generation uses guest parameters rather than host privileges', () => {
+    const createStart = source.indexOf('async function createCall()');
+    const createEnd = source.indexOf('async function enterCall()', createStart);
+    const createBody = source.slice(createStart, createEnd);
+    assert.match(createBody, /const inviteParams = \[\`room=\$\{roomId\}\`\]/);
+    assert.doesNotMatch(createBody, /inviteParams\.push\(\`host\`\)/);
+    assert.doesNotMatch(createBody, /inviteParams\.push\(\`proxy\`\)/);
+});
