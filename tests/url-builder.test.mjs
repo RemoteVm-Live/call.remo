@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
-const helper = source.match(/function buildCallUrl\(params\) \{[\s\S]*?\n        \}/);
+    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\s\S]*?hostFramePreloadUrl = '';[\s\S]*?\}/);
 const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
 
 assert.ok(helper && serverUrl, 'URL builder and server origin must exist in the application source');
@@ -83,7 +83,7 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
 
 
 test('host preload state is cleared when a call iframe is reset', () => {
-    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\s\S]*?\\n        \}/);
+    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\s\S]*?hostFramePreloadUrl = '';[\s\S]*?\}/);
     assert.ok(helper, 'host preload reset helper must exist');
 
     const cleared = [];
