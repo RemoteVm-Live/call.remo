@@ -83,8 +83,10 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
 
 
 test('host preload state is cleared when a call iframe is reset', () => {
-const helper = source.match(/function buildCallUrl\(params\) \{[\s\S]*?\n        \}/);
-    assert.ok(helper, 'host preload reset helper must exist');
+    const helperStart = source.indexOf('function resetHostFramePreloadState()');
+    const helperEnd = source.indexOf('function resetVideoFrame()', helperStart);
+    const helper = source.slice(helperStart, helperEnd).trim();
+    assert.ok(helperStart >= 0 && helperEnd > helperStart, 'host preload reset helper must exist');
 
     const cleared = [];
     const enterButton = {
