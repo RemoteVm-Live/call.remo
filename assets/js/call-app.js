@@ -267,6 +267,8 @@
                         if (isHost) {
                             callInfo = { roomId: room.roomId, password: room.password || '', miniPreview: Boolean(room.miniPreview), role: 'host', hostLink: room.hostLink, guestLink: room.guestLink };
                             userInfo = { name: room.name };
+                            // Rebuild host readiness after leaving/resetting a previous session.
+                            preloadHostCallFrame(room.hostLink);
                         }
                         item.classList.add('selected');
                     };
@@ -284,6 +286,184 @@
                 console.error('Error in populatePreviousRooms:', error);
                 showToast('خطا در بارگذاری اتاق‌های قبلی', 'error');
             }
+        }
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const header = content && content.previousElementSibling;
+            if (content && header) {
+                content.classList.toggle('active');
+                header.classList.toggle('active');
+            } else {
+                console.error(`Accordion element not found: ${id}`);
+            }
+        }
+
+        function togglePasswordVisibility(inputId, toggleId) {
+            const input = document.getElementById(inputId);
+            const toggle = document.getElementById(toggleId);
+            if (input && toggle) {
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    toggle.classList.remove('fa-eye');
+                    toggle.classList.add('fa-eye-slash');
+                } else {
+                    input.type = 'password';
+                    toggle.classList.remove('fa-eye-slash');
+                    toggle.classList.add('fa-eye');
+                }
+            } else {
+                console.error(`Password input or toggle not found: ${inputId}, ${toggleId}`);
+            }
+        }
+
+        function restrictInput(input) {
+            if (!input) return;
+            const value = input.value;
+            const regex = /^[a-zA-Z0-9]*$/;
+            const errorMessage = document.getElementById(`${input.id}Error`);
+            if (!regex.test(value)) {
+                input.value = value.replace(/[^a-zA-Z0-9]/g, '');
+                if (errorMessage) {
+                    errorMessage.classList.add('active');
+                    setTimeout(() => errorMessage.classList.remove('active'), 3000);
+                }
+            } else {
+                if (errorMessage) errorMessage.classList.remove('active');
+            }
+        }
+
+        function selectAction(action) {
+            try {
+                const actionSelection = document.getElementById('actionSelection');
+                const createCallForm = document.getElementById('createCallForm');
+                if (!actionSelection || !createCallForm) {
+                    console.error('Action selection or create call form not found');
+                    return;
+                }
+                actionSelection.style.display = 'none';
+                if (action === 'create') {
+                    createCallForm.classList.add('active');
+                    generateRoomId();
+                } else {
+                    const joinCallForm = document.getElementById('joinCallForm');
+                    if (joinCallForm) joinCallForm.classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error in selectAction:', error);
+                showToast('خطا در انتخاب عملیات', 'error');
+            }
+        }
+
+        function generateRoomId() {
+            try {
+                const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+                const randomBytes = new Uint8Array(8);
+                if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random number generation is unavailable');
+                window.crypto.getRandomValues(randomBytes);
+                const roomId = 'call' + Array.from(randomBytes, value => chars[value % chars.length]).join('');
+                const roomIdInput = document.getElementById('roomId');
+                if (roomIdInput) roomIdInput.value = roomId;
+            } catch (error) {
+                console.error('Error in generateRoomId:', error);
+                showToast('خطا در تولید شناسه اتاق', 'error');
+            }
+        }
+
+        function backToActionSelection() {
+            try {
+                const formSections = document.querySelectorAll('.form-section');
+                const successMessage = document.getElementById('successMessage');
+                const actionSelection = document.getElementById('actionSelection');
+                if (!formSections || !successMessage || !actionSelection) {
+                    console.error('Required DOM elements not found in backToActionSelection');
+                    return;
+                }
+                formSections.forEach(section => section.classList.remove('active'));
+                successMessage.style.display = 'none';
+                actionSelection.style.display = 'block';
+                // Clear form inputs
+                document.querySelectorAll('.form-input').forEach(input => {
+                    input.value = '';
+                    input.classList.remove('error');
+                    const errorMessage = document.getElementById(`${input.id}Error`);
+                    if (errorMessage) errorMessage.classList.remove('active');
+                });
+            } catch (error) {
+                console.error('Error in backToActionSelection:', error);
+                showToast('خطا در بازگشت به انتخاب عملیات', 'error');
+            }
+        }
+
+        function preloadHostCallFrame(callUrl) {
+            const iframe = document.getElementById('mainVideoFrame');
+            const status = document.getElementById('hostPreloadStatus');
+            const enterButton = document.getElementById('enterCallBtn');
+            if (!iframe || !status || !enterButton) {
+                console.error('Host preload elements are missing');
+                showToast('امکان آماده‌سازی محیط تماس وجود ندارد. صفحه را رفرش کنید.', 'error');
+                return;
+            }
+
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
+            clearIframeLoadTimeout();
+            const attemptId = ++callAttemptId;
+            hostFramePreloadState = 'loading';
+            hostFramePreloadUrl = callUrl;
+            enterButton.disabled = true;
+            enterButton.setAttribute('aria-disabled', 'true');
+            status.className = 'host-preload-status is-loading';
+            status.setAttribute('aria-live', 'polite');
+            status.innerHTML = '<span class="host-preload-spinner" aria-hidden="true"></span><span>در حال اتصال به سرور RemoteVM و بارگذاری محیط تماس…</span>';
+
+            iframe.onload = () => {
+                if (attemptId !== callAttemptId || !iframe.isConnected) return;
+                if (hostFramePreloadTimeout !== null) {
+                    window.clearTimeout(hostFramePreloadTimeout);
+                    hostFramePreloadTimeout = null;
+                }
+                hostFramePreloadState = 'ready';
+                enterButton.disabled = false;
+                enterButton.setAttribute('aria-disabled', 'false');
+                status.className = 'host-preload-status is-ready';
+                status.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
+            };
+
+            iframe.onerror = () => {
+                if (attemptId !== callAttemptId || !iframe.isConnected) return;
+                failHostFramePreload(attemptId);
+            };
+
+            hostFramePreloadTimeout = window.setTimeout(() => {
+                if (attemptId !== callAttemptId) return;
+                failHostFramePreload(attemptId);
+            }, 30000);
+
+            iframe.src = callUrl;
+        }
+
+        function failHostFramePreload(attemptId) {
+            if (attemptId !== callAttemptId) return;
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
+            callAttemptId += 1;
+            hostFramePreloadState = 'failed';
+            const status = document.getElementById('hostPreloadStatus');
+            const enterButton = document.getElementById('enterCallBtn');
+            if (enterButton) {
+                enterButton.disabled = true;
+                enterButton.setAttribute('aria-disabled', 'true');
+            }
+            if (status) {
+                status.className = 'host-preload-status is-error';
+                status.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
+            }
+            showToast('بارگذاری محیط تماس از سرور RemoteVM ناموفق بود.', 'error');
         }
 
         async function createCall() {
