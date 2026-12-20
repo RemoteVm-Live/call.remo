@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     
     <title>راهنمای استفاده و تماس تصویری RemoteVM</title>
@@ -426,6 +426,78 @@
                 font-size: 0.75rem;
             }
         }
+    
+/* ===== RemoteVM Premium Guide UI: presentation-only layer ===== */
+:root {
+  color-scheme: dark;
+  --primary-color: #3b82f6;
+  --secondary-color: #2563eb;
+  --dark-bg: #080f1e;
+  --card-bg: #111d31;
+  --text-primary: #f3f7ff;
+  --text-secondary: #9aacc5;
+  --border-color: rgba(148,163,184,.18);
+  --ui-shadow: 0 24px 70px rgba(0,0,0,.34);
+}
+html { scroll-behavior: smooth; }
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(37,99,235,.16), transparent 38%),
+    radial-gradient(ellipse at 90% 80%, rgba(6,182,212,.09), transparent 34%),
+    var(--dark-bg);
+  line-height: 1.85;
+}
+.guide-container {
+  max-width: 1040px;
+  margin: clamp(1rem, 4vw, 3rem) auto;
+  padding: clamp(1.15rem, 4vw, 2.6rem);
+  border-radius: 24px;
+  border: 1px solid rgba(148,163,184,.2);
+  background: linear-gradient(155deg, rgba(24,40,65,.96), rgba(12,23,41,.97));
+  box-shadow: var(--ui-shadow);
+}
+.guide-header { padding: 0 0 1.7rem; border-bottom: 1px solid rgba(59,130,246,.42); }
+.guide-header h1 { font-size: clamp(1.45rem, 4vw, 2.2rem); line-height: 1.65; }
+.guide-header p, .section-intro-text { line-height: 2; }
+.section-title {
+  margin-top: 2.3rem;
+  margin-bottom: 1.15rem;
+  padding-right: 1rem;
+  border-right-width: 3px;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+}
+.feature-grid { gap: 1rem; }
+.feature-item, .role-card {
+  padding: 1.35rem;
+  border: 1px solid rgba(148,163,184,.16);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(5,13,26,.72), rgba(17,35,58,.78));
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.feature-item { border-left: 0; border-right: 3px solid #38bdf8; }
+.feature-item:hover, .role-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(56,189,248,.4);
+  box-shadow: 0 14px 32px rgba(0,0,0,.2);
+}
+.feature-item i { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(56,189,248,.1); }
+.role-section { gap: 1rem; }
+.role-card h3 { line-height: 1.8; }
+.section-divider { border-color: rgba(148,163,184,.14); margin: 2.5rem 0; }
+.btn { min-height: 46px; border-radius: 11px; padding: .7rem 1.2rem; }
+.btn-primary { background: linear-gradient(135deg,#3b82f6,#2563eb); }
+.btn-success { background: linear-gradient(135deg,#10b981,#059669); }
+:where(button,a,input,[tabindex="0"]):focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .guide-container { margin: .75rem; padding: 1.1rem .95rem; border-radius: 18px; }
+  .guide-header h1 { flex-wrap: wrap; gap: .35rem; }
+  .feature-grid { grid-template-columns: 1fr; gap: .8rem; }
+  .role-card { padding: 1.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
     </style>
 </head>
 <body>
