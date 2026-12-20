@@ -3,14 +3,13 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
+const source = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
 const helper = source.match(/function buildCallUrl\\(params\\) \\{[\\s\\S]*?\\n        \\}/);
 const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
 
-    assert.ok(helperStart >= 0 && helperEnd > helperStart, 'host preload reset helper must exist');
-
 assert.ok(helper && serverUrl, 'URL builder and server origin must exist in the application source');
 const vmSource = 'const SERVER_URL = ' + JSON.stringify(serverUrl[1]) +
-    '; ' + helper[0] + '\nbuildCallUrl;';
+    '; ' + helper[0] + '\\nbuildCallUrl;';
 const buildCallUrl = vm.runInNewContext(vmSource, { URL });
 
 test('encodes room and password parameters without signaling overrides', () => {
