@@ -137,6 +137,11 @@
             }
         }
 
+        function isTrustedCallLink(value) {
+            try { return new URL(value).origin === new URL(SERVER_URL).origin; }
+            catch (error) { return false; }
+        }
+
         function normalizeSavedRoom(room, fallbackRole = 'legacy') {
             if (!room || typeof room !== 'object') return null;
             const roomId = typeof room.roomId === 'string' ? room.roomId.trim() : '';
@@ -147,9 +152,9 @@
             const role = ['host', 'guest'].includes(room.role) ? room.role : fallbackRole;
             const createdAt = Number(room.createdAt || room.timestamp) || Date.now();
             const lastUsedAt = Number(room.lastUsedAt || room.timestamp) || createdAt;
-            const guestLink = typeof room.guestLink === 'string' && room.guestLink.startsWith(SERVER_URL)
+            const guestLink = typeof room.guestLink === 'string' && isTrustedCallLink(room.guestLink)
                 ? room.guestLink : buildCallUrl(['room=' + roomId, ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
-            const hostLink = typeof room.hostLink === 'string' && room.hostLink.startsWith(SERVER_URL)
+            const hostLink = typeof room.hostLink === 'string' && isTrustedCallLink(room.hostLink)
                 ? room.hostLink : buildCallUrl(['room=' + roomId, 'host', ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
             return { roomId, name, password, miniPreview, role, hostLink, guestLink, createdAt, lastUsedAt };
         }
