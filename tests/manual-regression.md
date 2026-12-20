@@ -6,9 +6,9 @@ Run these checks against a non-production deployment before promoting the branch
 
 - [ ] Create a room without a password.
 - [ ] Create a room with a password containing supported alphanumeric characters.
-- [ ] Verify the displayed invitation URL is a guest URL: it contains `room` and `wss`, but not `host` or `proxy`.
-- [ ] Verify the in-call copy action produces the same guest URL contract.
-- [ ] Verify the host iframe URL still contains `proxy`, `room`, and `host`.
+- [ ] Verify the displayed invitation URL is a guest URL: it contains `proxy`, `room`, and `wss`, but not `host`.
+- [ ] Verify the in-call copy action produces the same guest URL contract, including `proxy` and excluding `host`.
+- [ ] Verify the host iframe URL still contains `proxy`, `room`, `host`, and `wss`.
 - [ ] Join as a guest with the correct password.
 - [ ] Join with an incorrect password and verify the embedded service reports the error.
 - [ ] Open room history after a reload; verify the password is blank and must be entered again.
