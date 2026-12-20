@@ -137,25 +137,46 @@
             }
         }
 
+        function normalizeSavedRoom(room, fallbackRole = 'legacy') {
+            if (!room || typeof room !== 'object') return null;
+            const roomId = typeof room.roomId === 'string' ? room.roomId.trim() : '';
+            const name = typeof room.name === 'string' ? room.name.trim() : '';
+            if (!/^[a-zA-Z0-9]{6,}$/.test(roomId) || !/^[a-zA-Z0-9]+$/.test(name)) return null;
+            const password = typeof room.password === 'string' && /^[a-zA-Z0-9]*$/.test(room.password) ? room.password : '';
+            const miniPreview = Boolean(room.miniPreview);
+            const role = ['host', 'guest'].includes(room.role) ? room.role : fallbackRole;
+            const createdAt = Number(room.createdAt || room.timestamp) || Date.now();
+            const lastUsedAt = Number(room.lastUsedAt || room.timestamp) || createdAt;
+            const guestLink = typeof room.guestLink === 'string' && room.guestLink.startsWith(SERVER_URL)
+                ? room.guestLink : buildCallUrl(['room=' + roomId, ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
+            const hostLink = typeof room.hostLink === 'string' && room.hostLink.startsWith(SERVER_URL)
+                ? room.hostLink : buildCallUrl(['room=' + roomId, 'host', ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
+            return { roomId, name, password, miniPreview, role, hostLink, guestLink, createdAt, lastUsedAt };
+        }
+
+        function getSavedRooms() {
+            const stored = readStoredJson('savedRooms', null);
+            if (stored && stored.version === 2 && Array.isArray(stored.rooms)) {
+                return stored.rooms.map(room => normalizeSavedRoom(room)).filter(Boolean);
+            }
+            const legacyRooms = readStoredJson('previousRooms', []);
+            const migrated = (Array.isArray(legacyRooms) ? legacyRooms : [])
+                .map(room => normalizeSavedRoom(room, 'legacy')).filter(Boolean);
+            localStorage.setItem('savedRooms', JSON.stringify({ version: 2, rooms: migrated.slice(0, MAX_ROOMS) }));
+            return migrated.slice(0, MAX_ROOMS);
+        }
+
         function loadStoredData() {
             try {
                 const storedCallInfo = readStoredJson('callInfo', {});
                 const storedUserInfo = readStoredJson('userInfo', {});
-                const legacyRooms = readStoredJson('previousRooms', []);
                 callInfo = {
                     roomId: typeof storedCallInfo.roomId === 'string' ? storedCallInfo.roomId : '',
+                    password: typeof storedCallInfo.password === 'string' ? storedCallInfo.password : '',
                     miniPreview: Boolean(storedCallInfo.miniPreview)
                 };
                 userInfo = { name: typeof storedUserInfo.name === 'string' ? storedUserInfo.name : '' };
-                const safeRooms = Array.isArray(legacyRooms)
-                    ? legacyRooms
-                        .filter(room => room && /^[a-zA-Z0-9]{6,20}$/.test(room.roomId || '') && /^[a-zA-Z0-9]+$/.test(room.name || ''))
-                        .slice(0, MAX_ROOMS)
-                        .map(room => ({ roomId: room.roomId, name: room.name, timestamp: Number(room.timestamp) || 0 }))
-                    : [];
-                localStorage.setItem('callInfo', JSON.stringify(callInfo));
-                localStorage.setItem('userInfo', JSON.stringify(userInfo));
-                localStorage.setItem('previousRooms', JSON.stringify(safeRooms));
+                getSavedRooms();
                 const userNameInput = document.getElementById('userName');
                 const joinUserNameInput = document.getElementById('joinUserName');
                 const roomIdInput = document.getElementById('roomId');
@@ -168,10 +189,10 @@
                 if (joinRoomIdInput) joinRoomIdInput.value = callInfo.roomId;
                 if (miniPreviewCreate) miniPreviewCreate.checked = callInfo.miniPreview;
                 if (miniPreviewJoin) miniPreviewJoin.checked = callInfo.miniPreview;
-                ['roomPassword', 'joinRoomPassword'].forEach(id => {
-                    const input = document.getElementById(id);
-                    if (input) input.value = '';
-                });
+                const createPassword = document.getElementById('roomPassword');
+                const joinPassword = document.getElementById('joinRoomPassword');
+                if (createPassword) createPassword.value = callInfo.password || '';
+                if (joinPassword) joinPassword.value = callInfo.password || '';
             } catch (error) {
                 console.error('Error in loadStoredData:', error);
                 showToast('خطا در بارگذاری داده‌های ذخیره‌شده', 'error');
@@ -182,16 +203,28 @@
             try {
                 const miniPreviewCreate = document.getElementById('miniPreviewCreate');
                 const miniPreviewJoin = document.getElementById('miniPreviewJoin');
-                callInfo.miniPreview = Boolean((miniPreviewCreate && miniPreviewCreate.checked) || (miniPreviewJoin && miniPreviewJoin.checked));
-                localStorage.setItem('callInfo', JSON.stringify({ roomId: callInfo.roomId || '', miniPreview: Boolean(callInfo.miniPreview) }));
+                callInfo.miniPreview = Boolean((miniPreviewCreate && miniPreviewCreate.checked) || (miniPreviewJoin && miniPreviewJoin.checked) || callInfo.miniPreview);
+                const role = callInfo.role === 'guest' ? 'guest' : 'host';
+                const guestLink = callInfo.guestLink || buildCallUrl(['room=' + callInfo.roomId, ...(callInfo.password ? ['p=' + callInfo.password] : []), ...(callInfo.miniPreview ? ['minipreview'] : [])]);
+                const hostLink = callInfo.hostLink || buildCallUrl(['room=' + callInfo.roomId, 'host', ...(callInfo.password ? ['p=' + callInfo.password] : []), ...(callInfo.miniPreview ? ['minipreview'] : [])]);
+                callInfo.guestLink = guestLink;
+                callInfo.hostLink = hostLink;
+                localStorage.setItem('callInfo', JSON.stringify({
+                    roomId: callInfo.roomId || '', password: callInfo.password || '',
+                    miniPreview: Boolean(callInfo.miniPreview), role, hostLink, guestLink
+                }));
                 localStorage.setItem('userInfo', JSON.stringify({ name: userInfo.name || '' }));
-                const storedRooms = readStoredJson('previousRooms', []);
-                const safeRooms = (Array.isArray(storedRooms) ? storedRooms : [])
-                    .filter(room => room && room.roomId !== callInfo.roomId)
-                    .filter(room => /^[a-zA-Z0-9]{6,20}$/.test(room.roomId || '') && /^[a-zA-Z0-9]+$/.test(room.name || ''))
-                    .map(room => ({ roomId: room.roomId, name: room.name, timestamp: Number(room.timestamp) || 0 }));
-                safeRooms.unshift({ roomId: callInfo.roomId, name: userInfo.name, timestamp: Date.now() });
-                localStorage.setItem('previousRooms', JSON.stringify(safeRooms.slice(0, MAX_ROOMS)));
+                const rooms = getSavedRooms();
+                const now = Date.now();
+                const existing = rooms.find(room => room.role === role && room.roomId === callInfo.roomId);
+                const record = {
+                    roomId: callInfo.roomId, name: userInfo.name, password: callInfo.password || '',
+                    miniPreview: Boolean(callInfo.miniPreview), role, hostLink, guestLink,
+                    createdAt: existing ? existing.createdAt : now, lastUsedAt: now
+                };
+                const updated = [record, ...rooms.filter(room => !(room.role === role && room.roomId === callInfo.roomId))]
+                    .sort((a, b) => b.lastUsedAt - a.lastUsedAt).slice(0, MAX_ROOMS);
+                localStorage.setItem('savedRooms', JSON.stringify({ version: 2, rooms: updated }));
                 populatePreviousRooms();
             } catch (error) {
                 console.error('Error in saveToLocalStorage:', error);
@@ -203,219 +236,46 @@
             try {
                 const createContainer = document.getElementById('previousCreateRooms');
                 const joinContainer = document.getElementById('previousJoinRooms');
-                if (!createContainer || !joinContainer) {
-                    console.error('Previous rooms containers not found');
-                    return;
-                }
+                if (!createContainer || !joinContainer) return;
                 createContainer.innerHTML = '';
                 joinContainer.innerHTML = '';
-                const storedRooms = readStoredJson('previousRooms', []);
-                storedRooms.forEach(room => {
-                    if (!room.roomId || !room.name) return; // Skip invalid entries
-                    const createDiv = document.createElement('div');
-                    createDiv.className = 'previous-room';
-                    createDiv.textContent = `${room.roomId} (ساخته‌شده توسط ${room.name})`;
-                    createDiv.onclick = () => {
-                        const userNameInput = document.getElementById('userName');
-                        const roomIdInput = document.getElementById('roomId');
-                        if (userNameInput) userNameInput.value = room.name || '';
-                        if (roomIdInput) roomIdInput.value = room.roomId || '';
+                const rooms = getSavedRooms();
+                const renderRoom = (container, room, action) => {
+                    const item = document.createElement('div');
+                    item.className = 'previous-room';
+                    item.textContent = room.roomId + ' (' + room.name + ')';
+                    item.setAttribute('role', 'button');
+                    item.tabIndex = 0;
+                    const select = () => {
+                        const isHost = action === 'host';
+                        const nameInput = document.getElementById(isHost ? 'userName' : 'joinUserName');
+                        const roomInput = document.getElementById(isHost ? 'roomId' : 'joinRoomId');
+                        const passwordInput = document.getElementById(isHost ? 'roomPassword' : 'joinRoomPassword');
+                        const previewInput = document.getElementById(isHost ? 'miniPreviewCreate' : 'miniPreviewJoin');
+                        if (nameInput) nameInput.value = room.name;
+                        if (roomInput) roomInput.value = room.roomId;
+                        if (passwordInput) passwordInput.value = room.password || '';
+                        if (previewInput) previewInput.checked = Boolean(room.miniPreview);
+                        if (isHost) {
+                            callInfo = { roomId: room.roomId, password: room.password || '', miniPreview: Boolean(room.miniPreview), role: 'host', hostLink: room.hostLink, guestLink: room.guestLink };
+                            userInfo = { name: room.name };
+                        }
+                        item.classList.add('selected');
                     };
-                    createContainer.appendChild(createDiv);
-
-                    const joinDiv = document.createElement('div');
-                    joinDiv.className = 'previous-room';
-                    joinDiv.textContent = `${room.roomId} (کاربر: ${room.name})`;
-                    joinDiv.onclick = () => {
-                        const joinUserNameInput = document.getElementById('joinUserName');
-                        const joinRoomIdInput = document.getElementById('joinRoomId');
-                        if (joinUserNameInput) joinUserNameInput.value = room.name || '';
-                        if (joinRoomIdInput) joinRoomIdInput.value = room.roomId || '';
+                    item.onclick = select;
+                    item.onkeydown = event => {
+                        if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); select(); }
                     };
-                    joinContainer.appendChild(joinDiv);
-                });
+                    container.appendChild(item);
+                };
+                rooms.filter(room => room.role === 'host' || room.role === 'legacy')
+                    .forEach(room => renderRoom(createContainer, room, 'host'));
+                rooms.filter(room => room.role === 'guest' || room.role === 'legacy')
+                    .forEach(room => renderRoom(joinContainer, room, 'guest'));
             } catch (error) {
                 console.error('Error in populatePreviousRooms:', error);
                 showToast('خطا در بارگذاری اتاق‌های قبلی', 'error');
             }
-        }
-
-        function toggleAccordion(id) {
-            const content = document.getElementById(id);
-            const header = content && content.previousElementSibling;
-            if (content && header) {
-                content.classList.toggle('active');
-                header.classList.toggle('active');
-            } else {
-                console.error(`Accordion element not found: ${id}`);
-            }
-        }
-
-        function togglePasswordVisibility(inputId, toggleId) {
-            const input = document.getElementById(inputId);
-            const toggle = document.getElementById(toggleId);
-            if (input && toggle) {
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    toggle.classList.remove('fa-eye');
-                    toggle.classList.add('fa-eye-slash');
-                } else {
-                    input.type = 'password';
-                    toggle.classList.remove('fa-eye-slash');
-                    toggle.classList.add('fa-eye');
-                }
-            } else {
-                console.error(`Password input or toggle not found: ${inputId}, ${toggleId}`);
-            }
-        }
-
-        function restrictInput(input) {
-            if (!input) return;
-            const value = input.value;
-            const regex = /^[a-zA-Z0-9]*$/;
-            const errorMessage = document.getElementById(`${input.id}Error`);
-            if (!regex.test(value)) {
-                input.value = value.replace(/[^a-zA-Z0-9]/g, '');
-                if (errorMessage) {
-                    errorMessage.classList.add('active');
-                    setTimeout(() => errorMessage.classList.remove('active'), 3000);
-                }
-            } else {
-                if (errorMessage) errorMessage.classList.remove('active');
-            }
-        }
-
-        function selectAction(action) {
-            try {
-                const actionSelection = document.getElementById('actionSelection');
-                const createCallForm = document.getElementById('createCallForm');
-                if (!actionSelection || !createCallForm) {
-                    console.error('Action selection or create call form not found');
-                    return;
-                }
-                actionSelection.style.display = 'none';
-                if (action === 'create') {
-                    createCallForm.classList.add('active');
-                    generateRoomId();
-                } else {
-                    const joinCallForm = document.getElementById('joinCallForm');
-                    if (joinCallForm) joinCallForm.classList.add('active');
-                }
-            } catch (error) {
-                console.error('Error in selectAction:', error);
-                showToast('خطا در انتخاب عملیات', 'error');
-            }
-        }
-
-        function generateRoomId() {
-            try {
-                const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-                const randomBytes = new Uint8Array(8);
-                if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') throw new Error('Secure random number generation is unavailable');
-                window.crypto.getRandomValues(randomBytes);
-                const roomId = 'call' + Array.from(randomBytes, value => chars[value % chars.length]).join('');
-                const roomIdInput = document.getElementById('roomId');
-                if (roomIdInput) roomIdInput.value = roomId;
-            } catch (error) {
-                console.error('Error in generateRoomId:', error);
-                showToast('خطا در تولید شناسه اتاق', 'error');
-            }
-        }
-
-        function backToActionSelection() {
-            try {
-                const formSections = document.querySelectorAll('.form-section');
-                const successMessage = document.getElementById('successMessage');
-                const actionSelection = document.getElementById('actionSelection');
-                if (!formSections || !successMessage || !actionSelection) {
-                    console.error('Required DOM elements not found in backToActionSelection');
-                    return;
-                }
-                formSections.forEach(section => section.classList.remove('active'));
-                successMessage.style.display = 'none';
-                actionSelection.style.display = 'block';
-                // Clear form inputs
-                document.querySelectorAll('.form-input').forEach(input => {
-                    input.value = '';
-                    input.classList.remove('error');
-                    const errorMessage = document.getElementById(`${input.id}Error`);
-                    if (errorMessage) errorMessage.classList.remove('active');
-                });
-            } catch (error) {
-                console.error('Error in backToActionSelection:', error);
-                showToast('خطا در بازگشت به انتخاب عملیات', 'error');
-            }
-        }
-
-        function preloadHostCallFrame(callUrl) {
-            const iframe = document.getElementById('mainVideoFrame');
-            const status = document.getElementById('hostPreloadStatus');
-            const enterButton = document.getElementById('enterCallBtn');
-            if (!iframe || !status || !enterButton) {
-                console.error('Host preload elements are missing');
-                showToast('امکان آماده‌سازی محیط تماس وجود ندارد. صفحه را رفرش کنید.', 'error');
-                return;
-            }
-
-            if (hostFramePreloadTimeout !== null) {
-                window.clearTimeout(hostFramePreloadTimeout);
-                hostFramePreloadTimeout = null;
-            }
-            clearIframeLoadTimeout();
-            const attemptId = ++callAttemptId;
-            hostFramePreloadState = 'loading';
-            hostFramePreloadUrl = callUrl;
-            enterButton.disabled = true;
-            enterButton.setAttribute('aria-disabled', 'true');
-            status.className = 'host-preload-status is-loading';
-            status.setAttribute('aria-live', 'polite');
-            status.innerHTML = '<span class="host-preload-spinner" aria-hidden="true"></span><span>در حال اتصال به سرور RemoteVM و بارگذاری محیط تماس…</span>';
-
-            iframe.onload = () => {
-                if (attemptId !== callAttemptId || !iframe.isConnected) return;
-                if (hostFramePreloadTimeout !== null) {
-                    window.clearTimeout(hostFramePreloadTimeout);
-                    hostFramePreloadTimeout = null;
-                }
-                hostFramePreloadState = 'ready';
-                enterButton.disabled = false;
-                enterButton.setAttribute('aria-disabled', 'false');
-                status.className = 'host-preload-status is-ready';
-                status.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
-            };
-
-            iframe.onerror = () => {
-                if (attemptId !== callAttemptId || !iframe.isConnected) return;
-                failHostFramePreload(attemptId);
-            };
-
-            hostFramePreloadTimeout = window.setTimeout(() => {
-                if (attemptId !== callAttemptId) return;
-                failHostFramePreload(attemptId);
-            }, 30000);
-
-            iframe.src = callUrl;
-        }
-
-        function failHostFramePreload(attemptId) {
-            if (attemptId !== callAttemptId) return;
-            if (hostFramePreloadTimeout !== null) {
-                window.clearTimeout(hostFramePreloadTimeout);
-                hostFramePreloadTimeout = null;
-            }
-            callAttemptId += 1;
-            hostFramePreloadState = 'failed';
-            const status = document.getElementById('hostPreloadStatus');
-            const enterButton = document.getElementById('enterCallBtn');
-            if (enterButton) {
-                enterButton.disabled = true;
-                enterButton.setAttribute('aria-disabled', 'true');
-            }
-            if (status) {
-                status.className = 'host-preload-status is-error';
-                status.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
-            }
-            showToast('بارگذاری محیط تماس از سرور RemoteVM ناموفق بود.', 'error');
         }
 
         async function createCall() {
@@ -468,14 +328,16 @@
                     return;
                 }
 
-                callInfo = { roomId, password, miniPreview };
-                userInfo = { name: userName };
-                saveToLocalStorage();
-
                 const inviteParams = [`room=${roomId}`];
                 if (password) inviteParams.push(`p=${password}`);
                 if (miniPreview) inviteParams.push(`minipreview`);
                 const link = buildCallUrl(inviteParams);
+                const hostParams = [`room=${roomId}`, `host`];
+                if (password) hostParams.push(`p=${password}`);
+                if (miniPreview) hostParams.push(`minipreview`);
+                callInfo = { roomId, password, miniPreview, role: 'host', guestLink: link, hostLink: buildCallUrl(hostParams) };
+                userInfo = { name: userName };
+                saveToLocalStorage();
                 
                 roomIdDisplay.textContent = roomId;
                 roomPassDisplay.textContent = password || 'بدون رمز';
@@ -484,10 +346,7 @@
                 successMessage.style.display = 'block';
                 showToast('اطلاعات دعوت آماده شد؛ در حال بارگذاری محیط تماس...', 'success');
 
-                const hostParams = [`room=${roomId}`, `host`];
-                if (password) hostParams.push(`p=${password}`);
-                if (miniPreview) hostParams.push(`minipreview`);
-                preloadHostCallFrame(buildCallUrl(hostParams));
+                preloadHostCallFrame(callInfo.hostLink);
             } catch (error) {
                 console.error('Error in createCall:', error);
                 showToast('خطا در ایجاد تماس. لطفاً دوباره تلاش کنید.', 'error');
@@ -598,7 +457,10 @@
                 // Do not request camera/microphone access in the parent page.
                 // Load the room first so the embedded call service can present its
                 // own permission prompt and device-selection experience.
-                callInfo = { roomId, password, miniPreview };
+                const guestParams = [`room=${roomId}`];
+                if (password) guestParams.push(`p=${password}`);
+                if (miniPreview) guestParams.push(`minipreview`);
+                callInfo = { roomId, password, miniPreview, role: 'guest', guestLink: buildCallUrl(guestParams), hostLink: buildCallUrl([`room=${roomId}`, `host`, ...(password ? [`p=${password}`] : []), ...(miniPreview ? [`minipreview`] : [])]) };
                 userInfo = { name: userName };
                 saveToLocalStorage();
 
@@ -824,7 +686,7 @@
                 const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const roomLink = buildCallUrl(linkParams);
+                const roomLink = callInfo.guestLink || buildCallUrl(linkParams);
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(roomLink)
                         .then(() => showToast('لینک تماس کپی شد!', 'success'))
