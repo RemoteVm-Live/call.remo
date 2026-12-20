@@ -57,6 +57,6 @@ This protocol is documentation only; it is not implemented by the remote signali
 
 - User-controlled display names are rendered as text, never HTML.
 - Room IDs use Web Crypto randomness.
-- Room passwords are not written to localStorage or room history.
+- Room passwords are persisted in localStorage by explicit product decision; they are plaintext and exposed to same-origin JavaScript.
 - Iframe title and referrer policy are explicit.
 - Camera, microphone, and screen capture permissions remain delegated to the embedded service; browser and server Permissions Policy headers still need production verification.
