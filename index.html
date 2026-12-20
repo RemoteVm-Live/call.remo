@@ -1140,25 +1140,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
             window.addEventListener('beforeunload', handleBeforeUnload);
         }
 
-        async function checkMediaAccess() {
-            try {
-                // Ensure previous stream is stopped
-                if (localStream) {
-                    localStream.getTracks().forEach(track => {
-                        track.stop();
-                        track.enabled = false;
-                    });
-                    localStream = null;
-                }
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                return { success: true, stream };
-            } catch (error) {
-                console.error('Media access error:', error);
-                showToast('دسترسی به دوربین یا میکروفون وجود ندارد. لطفاً مجوزها را بررسی کنید.', 'error');
-                return { success: false, stream: null };
-            }
-        }
-
         function resetUI() {
             try {
                 const callHeader = document.getElementById('callHeader');
@@ -1498,13 +1479,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     throw new Error('Missing call or user information');
                 }
 
-                // Avoid a cross-origin HEAD/CORS preflight blocking the actual room page.
-                // The iframe load is handled below.
-
-                const { success, stream } = await checkMediaAccess();
-                if (!success) throw new Error('Media access failed');
-
-                localStream = stream;
+                // Do not request camera/microphone access in the parent page.
+                // Load the room first so the embedded call service can present its
+                // own permission prompt and device-selection experience.
                 const loginScreen = document.getElementById('loginScreen');
                 const callContainer = document.getElementById('callContainer');
                 const callInfoElement = document.getElementById('callInfo');
@@ -1614,13 +1591,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     return;
                 }
 
-                // Avoid a cross-origin HEAD/CORS preflight blocking the actual room page.
-                // The iframe load is handled below.
-
-                const { success, stream } = await checkMediaAccess();
-                if (!success) throw new Error('Media access failed');
-
-                localStream = stream;
+                // Do not request camera/microphone access in the parent page.
+                // Load the room first so the embedded call service can present its
+                // own permission prompt and device-selection experience.
                 callInfo = { roomId, password, miniPreview };
                 userInfo = { name: userName };
                 saveToLocalStorage();
