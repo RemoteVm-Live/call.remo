@@ -22,16 +22,23 @@ test('encodes WSS, room and password parameters', () => {
     assert.equal(result.searchParams.has('minipreview'), true);
 });
 
-test('host URL includes proxy while guest URL omits proxy and host', () => {
+test('host and guest URLs both omit proxy while preserving host privilege', () => {
     const host = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
     const guest = new URL(buildCallUrl(['room=guest-room']));
-    assert.equal(host.searchParams.has('proxy'), true);
+    assert.equal(host.searchParams.has('proxy'), false);
     for (const url of [host, guest]) assert.equal(url.searchParams.get('wss'), signalingUrl[1]);
     assert.equal(guest.searchParams.has('proxy'), false);
     assert.equal(host.searchParams.has('host'), true);
     assert.equal(host.searchParams.get('room'), 'host-room');
+    assert.equal(host.searchParams.has('host'), true);
     assert.equal(guest.searchParams.has('host'), false);
     assert.equal(guest.searchParams.get('room'), 'guest-room');
+});
+
+test('URL builder strips proxy even when a caller supplies it', () => {
+    const result = new URL(buildCallUrl(['proxy', 'proxy=', 'room=proxy-free-room', 'host']));
+    assert.equal(result.searchParams.has('proxy'), false);
+    assert.equal(result.searchParams.get('room'), 'proxy-free-room');
 });
 
 test('all generated guest links omit proxy and host privilege', () => {
@@ -39,6 +46,8 @@ test('all generated guest links omit proxy and host privilege', () => {
     const createEnd = source.indexOf('async function enterCall()', createStart);
     const createBody = source.slice(createStart, createEnd);
     assert.ok(createBody.includes('const inviteParams = [`room=${roomId}`]'));
+    assert.ok(createBody.includes('const hostParams = [`room=${roomId}`, `host`]'));
+    assert.doesNotMatch(createBody, /hostParams.*proxy/);
     assert.doesNotMatch(createBody, /inviteParams\.push\(`host`\)/);
 
     const joinStart = source.indexOf('async function joinCall()');
