@@ -45,8 +45,10 @@
     
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.0/dist/Vazirmatn-font-face.css">
-    <link rel="preconnect" href="https://server.remotevm.ir">
+    <link rel="preconnect" href="https://server.remotevm.ir" crossorigin>
     <link rel="dns-prefetch" href="https://server.remotevm.ir">
+    <link rel="preconnect" href="https://vdo-signaling-relay-v2.hucanna-shop.workers.dev" crossorigin>
+    <link rel="dns-prefetch" href="https://vdo-signaling-relay-v2.hucanna-shop.workers.dev">
     
     <link rel="stylesheet" href="/assets/css/call.css">
 
@@ -252,7 +254,7 @@
     <div class="call-container" id="callContainer">
         <div class="video-section">
             <div class="video-container" id="videoContainer">
-                <iframe class="video-iframe" id="mainVideoFrame" title="محیط تماس تصویری RemoteVM" referrerpolicy="strict-origin-when-cross-origin" allow="camera; microphone; display-capture; fullscreen" allowfullscreen></iframe>
+                <iframe class="video-iframe" id="mainVideoFrame" title="محیط تماس تصویری RemoteVM" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="camera *; microphone *; display-capture *; fullscreen *; autoplay;" allowfullscreen></iframe>
             </div>
         </div>
     </div>
