@@ -29,6 +29,9 @@ Run these checks against a non-production deployment before promoting the branch
 - [ ] Leave or retry while loading; the previous timeout must not fire afterward.
 - [ ] Trigger iframe load and verify the loading overlay clears, but the UI does not claim that WebRTC/media is connected.
 - [ ] Leave after load; timer stops and iframe is reset.
+- [ ] Create a call, enter it, leave, then create a second call with a newly generated room ID; the second host iframe must preload and enter normally.
+- [ ] Leave a call, select its saved room from the previous-room list, and create it again; the saved room ID must be reused without stale iframe state.
+- [ ] Repeat the previous-room flow twice in the same page session; each entry must use a fresh iframe context while keeping the selected room ID.
 - [ ] Trigger a failure and retry; no stale callbacks or duplicate timers should remain.
 
 ## Media and signaling — requires live service validation
