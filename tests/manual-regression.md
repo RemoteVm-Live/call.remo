@@ -6,9 +6,9 @@ Run these checks against a non-production deployment before promoting the branch
 
 - [ ] Create a room without a password.
 - [ ] Create a room with a password containing supported alphanumeric characters.
-- [ ] Verify the displayed invitation URL is a guest URL: it contains `room` and `wss`, but neither `proxy` nor `host`.
-- [ ] Verify the in-call copy action produces the same guest URL contract, with neither `proxy` nor `host`.
-- [ ] Verify the host iframe URL still contains `room`, `host`, and `wss`, but not `proxy`.
+- [ ] Verify the displayed invitation URL is a guest URL: it contains `room`, but neither `proxy`, `wss`, nor `host`.
+- [ ] Verify the in-call copy action produces the same guest URL contract, with neither `proxy`, `wss`, nor `host`.
+- [ ] Verify the host iframe URL still contains `room` and `host`, but neither `proxy` nor `wss`.
 - [ ] Join as a guest with the correct password.
 - [ ] Join with an incorrect password and verify the embedded service reports the error.
 - [ ] Open room history after a reload; verify the password is blank and must be entered again.
@@ -36,8 +36,7 @@ Run these checks against a non-production deployment before promoting the branch
 - [ ] Test camera permission: Allow, Deny, and previously blocked.
 - [ ] Test microphone permission independently.
 - [ ] Test screen sharing if the embedded service exposes it.
-- [ ] Verify the iframe can reach the Hucanna WSS endpoint from the deployed origin.
-- [ ] Confirm the server actually consumes the decoded `wss` query parameter.
+- [ ] Verify the embedded service connects using its server-side/default signaling configuration, without a `wss` query override.
 - [ ] Verify host and guest connect to the same room and exchange two-way audio/video.
 - [ ] Test relay reconnect after temporary network loss.
 - [ ] Test a browser/device with no camera and a device with camera already in use.
