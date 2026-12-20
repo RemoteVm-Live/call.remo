@@ -6,6 +6,7 @@ on:
       - feature/hucanna-signaling-link-generation
       - feat/online-exam-server-migration
       - fix/repeated-call-lifecycle
+      - fix/saved-room-recovery
   pull_request:
     branches:
       - main
