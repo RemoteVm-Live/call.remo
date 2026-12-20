@@ -101,7 +101,8 @@ test('host preload state is cleared when a call iframe is reset', () => {
         window: { clearTimeout(id) { cleared.push(id); } },
         document: { getElementById(id) { return id === 'enterCallBtn' ? enterButton : null; } }
     };
-    vm.runInNewContext(helper + '; globalThis.resetHostFramePreloadState = resetHostFramePreloadState;', context);\n    context.resetHostFramePreloadState();
+    vm.runInNewContext(helper + '; globalThis.resetHostFramePreloadState = resetHostFramePreloadState;', context);
+    context.resetHostFramePreloadState();
 
     assert.deepEqual(cleared, [42]);
     assert.equal(context.hostFramePreloadTimeout, null);
