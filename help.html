@@ -135,6 +135,46 @@
     @media (prefers-reduced-motion:reduce) {
       *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
     }
+
+/* RemoteVM Call brand alignment: Studio / Brand direction */
+:root {
+  --bg:#050a11;
+  --surface:#0b1722;
+  --surface-2:#10212d;
+  --surface-3:#142b38;
+  --line:rgba(137,199,220,.17);
+  --text:#effaff;
+  --muted:#91a8b8;
+  --blue:#3984ff;
+  --cyan:#50e4ef;
+  --green:#79f2c0;
+  --amber:#f4c76d;
+  --red:#ff777d;
+  --radius:16px;
+  --shadow:0 22px 58px rgba(0,0,0,.24);
+}
+body {
+  background:
+    radial-gradient(ellipse at 82% 0%,rgba(80,228,239,.07),transparent 34rem),
+    radial-gradient(ellipse at 10% 70%,rgba(157,140,255,.05),transparent 30rem),
+    var(--bg);
+  font-family:Vazirmatn,Tahoma,sans-serif;
+}
+.hero { border-radius:18px; background:var(--surface); box-shadow:none; }
+.hero:after { display:none; }
+.brand-mark { border:1px solid rgba(80,228,239,.42); border-radius:11px; color:var(--cyan); background:rgba(80,228,239,.08); box-shadow:none; }
+.button { border-radius:10px; }
+.button.primary { color:#041318; background:var(--cyan); }
+.button:hover { transform:translateY(-1px); }
+.section { border-radius:16px; background:var(--surface); }
+.section-icon { border-radius:10px; color:var(--cyan); background:rgba(80,228,239,.08); }
+.info-card,.steps li,.faq-list details { border-radius:12px; background:rgba(5,18,27,.62); }
+.tag { border-radius:6px; color:var(--mint); background:rgba(121,242,192,.08); }
+:where(a,button,summary):focus-visible { outline:2px solid var(--cyan); outline-offset:3px; }
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+}
+
   </style>
 </head>
 <body>
