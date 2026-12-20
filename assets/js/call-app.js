@@ -89,6 +89,10 @@
 
         function markHostFrameReady() {
             if (activeCallRole !== 'host-preload' || hostFramePreloadState !== 'loading') return;
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
             if (hostFrameSignalingTimeout !== null) {
                 window.clearTimeout(hostFrameSignalingTimeout);
                 hostFrameSignalingTimeout = null;
@@ -482,6 +486,7 @@
                     window.clearTimeout(hostFramePreloadTimeout);
                     hostFramePreloadTimeout = null;
                 }
+                if (hostFramePreloadState !== 'loading') return;
                 setHostPreloadStatus('is-loading', 'صفحه تماس بارگذاری شد؛ در حال تأیید اتصال میزبان به اتاق…');
                 hostFrameSignalingTimeout = window.setTimeout(() => {
                     if (attemptId !== callAttemptId || hostFramePreloadState !== 'loading') return;
