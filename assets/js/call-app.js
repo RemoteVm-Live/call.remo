@@ -67,6 +67,10 @@
                 window.clearTimeout(hostFrameSignalingTimeout);
                 hostFrameSignalingTimeout = null;
             }
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
         }
 
         function setLoadingMessage(message) {
