@@ -1,9 +1,9 @@
 # RemoteVM Call — Selected Design System
 
 **Selected direction:** B + C — Studio Call composition with RemoteVM brand character.
-**Branch:** `design/remotevm-video-call-system`
+**Branch:** `redesign/remotevm-call-studio-signature`
 **Scope:** Entry, active-call shell, help center, and not-found recovery page.
-**Design status:** Source implementation updated; browser-rendered visual QA remains pending.
+**Design status:** Redesign implemented on a dedicated branch; source-level regression checks passed; browser-rendered visual QA remains pending.
 
 ## Design intent
 
@@ -77,3 +77,29 @@ No JavaScript business logic was intentionally changed. The following must remai
 - Source-level changes applied to `index.html`, `help.html`, and `404.html`.
 - Existing JavaScript blocks were not intentionally edited.
 - Browser screenshot QA, keyboard walkthrough, zoom checks, and live cross-origin call inspection are not yet recorded. Do not treat this document as visual verification or WCAG certification.
+
+
+## Redesign implementation — 2026-12-20
+
+Implemented on `redesign/remotevm-call-studio-signature`, based on `d87b0e67fbf69cbcba2d537aa56bbcc6ceb55915`.
+
+### Updated surfaces
+
+- `index.html`: consolidated the accumulated CSS into one semantic token and component system; changed the entry surface to an asymmetric, task-first composition; converted create/join choices to native buttons; simplified the call header and side menu; made the iframe occupy the full available video stage; added polite live announcements for loading, success, and toast feedback.
+- `help.html`: replaced card-heavy styling with a readable editorial guide, a responsive contents index, sequential instruction lists, restrained dividers, accessible FAQ disclosures, and a clearer product-specific introduction. Existing guidance about cross-origin media permissions was retained.
+- `404.html`: replaced the legacy layered style system with a compact recovery page; corrected product identity and retained only the Call home and local help destinations.
+
+### Source-level regression evidence
+
+- The complete application JavaScript block in `index.html` is byte-for-byte identical to the base branch version.
+- The iframe element and its permission/fullscreen attributes are unchanged.
+- `SERVER_URL` remains `https://server.remotevm.ir`.
+- Required create/join, leave, retry, iframe-reset, menu, and copy handlers remain present.
+- Existing local-storage keys `callInfo`, `userInfo`, and `previousRooms` remain present.
+- Each page has one consolidated inline style block; CSS brace-balance checks return zero.
+- Help retains seven main guide sections, six FAQs, and the cross-origin permission boundary.
+- The 404 page links to `https://call.remotevm.ir/` and `/help.html`; the stale Class product destination is removed.
+
+### Verification boundary
+
+No browser automation or screenshot capture was available in this implementation run. Consequently, rendered appearance, actual viewport overflow, keyboard walkthrough, contrast ratios, form state visuals, and live iframe behavior are **UNVERIFIED**. GitHub reported no commit status checks for the final commit at the time of inspection. Do not treat the source-level checks as browser QA or deployment approval.
