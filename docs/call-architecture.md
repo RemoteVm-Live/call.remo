@@ -23,9 +23,11 @@ The current parent implementation can reliably observe only the first two. It mu
 
 ## Local persistence policy
 
-The browser may retain non-secret convenience data: room ID, display name, preview preference, and timestamp. It must not persist room passwords. Legacy `callInfo` and `previousRooms` records are sanitized during migration. Passwords must be re-entered after a reload.
+The browser stores a versioned \`savedRooms\` record (schema version 2) containing room ID, display name, password, preview preference, role, host URL, guest URL, creation time, and last-used time. Passwords and links are retained in localStorage as requested; they are plaintext and readable by JavaScript running on this origin, so an XSS vulnerability could expose them. This is a convenience feature, not encrypted credential storage.
 
-The password still appears in the call service query string when the existing server contract requires `p`. This can expose it through browser history, copied URLs, screenshots, and server/proxy logs. A stronger long-term design is a short-lived, server-issued invitation token instead of a reusable password in the URL.
+History identity is the combination of role and room ID, so the same room can have separate host and guest entries. Host history is shown in the create/reuse list; guest history is shown in the join list. Legacy \`previousRooms\` entries are migrated as role-ambiguous records and remain selectable in both lists. Legacy entries cannot recover passwords that were never persisted.
+
+Links are reconstructed from the room parameters and validated against the configured server origin. The guest URL is the invitation/copy link; the host URL is used only to preload the host session. Records are deduplicated by role plus room ID, ordered by last use, and capped at the configured history limit.
 
 ## Parent/iframe integration contract — pending server support
 
