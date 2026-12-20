@@ -63,13 +63,28 @@ test('all generated guest links omit proxy and host privilege', () => {
     assert.doesNotMatch(copyBody, /linkParams\.push\(`host`\)/);
 });
 
-test('room passwords are not persisted and display names are not injected as HTML', () => {
+test('saved room records persist passwords, role, and both rebuilt links', () => {
     const saveStart = source.indexOf('function saveToLocalStorage()');
     const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
     assert.ok(saveStart >= 0 && saveEnd > saveStart);
     const saveBody = source.slice(saveStart, saveEnd);
-    assert.doesNotMatch(saveBody, /password/i);
+    assert.match(saveBody, /password: callInfo\.password/);
+    assert.match(saveBody, /role, hostLink, guestLink/);
+    assert.match(saveBody, /version: 2, rooms: updated/);
+    assert.match(source, /function normalizeSavedRoom/);
+    assert.match(source, /function getSavedRooms/);
+    assert.match(source, /role === 'host' \|\| room\.role === 'legacy'/);
+    assert.match(source, /role === 'guest' \|\| room\.role === 'legacy'/);
     assert.doesNotMatch(source, /userInfoDisplay\.innerHTML/);
+});
+
+test('saved room identity is role-scoped and room IDs have no legacy 20-character cap', () => {
+    const saveStart = source.indexOf('function saveToLocalStorage()');
+    const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
+    const saveBody = source.slice(saveStart, saveEnd);
+    assert.match(saveBody, /room\.role === role && room\.roomId === callInfo\.roomId/);
+    assert.match(source, /\^\[a-zA-Z0-9\]\{6,\}\$/);
+    assert.doesNotMatch(source, /\{6,20\}/);
 });
 
 test('call frame attempts invalidate stale callbacks and clear their timeout', () => {
