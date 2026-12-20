@@ -471,7 +471,7 @@
                 userInfo = { name: userName };
                 saveToLocalStorage();
 
-                const inviteParams = [`proxy`, `room=${roomId}`];
+                const inviteParams = [`room=${roomId}`];
                 if (password) inviteParams.push(`p=${password}`);
                 if (miniPreview) inviteParams.push(`minipreview`);
                 const link = buildCallUrl(inviteParams);
@@ -626,7 +626,7 @@
                 updateSideMenu();
 
                 resetVideoFrame();
-                const linkParams = [`proxy`, `room=${callInfo.roomId}`];
+                const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
                 const callUrl = buildCallUrl(linkParams);
@@ -803,7 +803,7 @@
 
         function copyRoomLink() {
             try {
-                const linkParams = [`proxy`, `room=${callInfo.roomId}`];
+                const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
                 const roomLink = buildCallUrl(linkParams);
