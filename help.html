@@ -1,1040 +1,319 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    
-    <title>راهنمای استفاده و تماس تصویری RemoteVM</title>
-    <meta name="description" content="راهنمای جامع استفاده از تماس تصویری RemoteVM و راه‌اندازی جلسات ویدیویی امن.">
-    <meta name="keywords" content="RemoteVM, تماس تصویری, راهنما, جلسات ویدیویی, ویدیو کنفرانس">
-    <link rel="canonical" href="https://call.remotevm.ir/guide">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-    
-    <link rel="preload" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-Variable-font-face.css" as="style">
-    
-    <link rel="icon" type="image/png" href="/favicon.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
-    
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --primary-color: #2563eb;
-            --secondary-color: #1e40af;
-            --dark-bg: #0f172a;
-            --card-bg: #1e293b;
-            --text-primary: #f1f5f9;
-            --text-secondary: #94a3b8;
-            --border-color: #334155;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --info: #06b6d4;
-            --transition: all 0.3s ease;
-        }
-
-        body {
-            font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: var(--dark-bg);
-            color: var(--text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
-            padding-bottom: 3rem;
-        }
-
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-
-        ::-webkit-scrollbar-track {
-            background: var(--dark-bg);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
-        }
-
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-color);
-        }
-
-        .guide-container {
-            max-width: 900px;
-            margin: 2rem auto;
-            padding: 1.5rem;
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-            border: 1px solid var(--border-color);
-        }
-
-        .guide-header {
-            text-align: center;
-            margin-bottom: 2rem;
-            border-bottom: 2px solid var(--primary-color);
-            padding-bottom: 1rem;
-        }
-
-        .guide-header h1 {
-            font-size: 2rem;
-            color: var(--primary-color);
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.8rem;
-        }
-
-        .guide-header p {
-            color: var(--text-secondary);
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            color: var(--text-primary);
-            border-right: 4px solid var(--success);
-            padding-right: 0.8rem;
-            margin-top: 2.5rem;
-            margin-bottom: 1.5rem;
-            font-weight: bold;
-        }
-
-        .section-intro-text {
-            margin-bottom: 1.5rem;
-            color: var(--text-secondary);
-        }
-
-        .feature-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
-        }
-
-        .feature-item {
-            background: var(--dark-bg);
-            padding: 1rem;
-            border-radius: 8px;
-            border-left: 3px solid var(--info);
-        }
-
-        .feature-item i {
-            font-size: 1.5rem;
-            color: var(--info);
-            margin-bottom: 0.5rem;
-        }
-
-        .feature-item h4 {
-            color: var(--text-primary);
-            font-size: 1.05rem;
-            margin-bottom: 0.4rem;
-        }
-
-        .feature-item p {
-            color: var(--text-secondary);
-            font-size: 0.85rem;
-        }
-
-        .section-divider {
-            border: 0;
-            border-top: 1px solid var(--border-color);
-            margin: 3rem 0;
-        }
-
-        .role-section {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
-        }
-
-        .role-card {
-            background: var(--dark-bg);
-            padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            transition: var(--transition);
-        }
-
-        .role-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
-        }
-
-        .role-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 1rem;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        .role-card .role-description {
-            margin-bottom: 1rem;
-            color: var(--text-secondary);
-        }
-
-        .role-card ul {
-            list-style: none;
-            padding-right: 1.2rem;
-        }
-
-        .role-card ul li {
-            position: relative;
-            margin-bottom: 0.8rem;
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-        }
-
-        .role-card ul li::before {
-            content: "\f058";
-            font-family: "Font Awesome 6 Free";
-            font-weight: 900;
-            position: absolute;
-            right: -1.2rem;
-            top: 2px;
-            color: var(--success);
-        }
-
-        .btn {
-            padding: 0.6rem 1.2rem;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.4rem;
-            font-size: 0.9rem;
-        }
-
-        .btn-primary {
-            background: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background: var(--secondary-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-success {
-            background: var(--success);
-            color: white;
-        }
-
-        .btn-success:hover {
-            background: #0d946d;
-            transform: translateY(-2px);
-        }
-
-        .call-container {
-            display: none;
-            min-height: calc(100vh - 60px);
-            position: relative;
-        }
-
-        .call-container.active {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .video-section {
-            flex: 1;
-            position: relative;
-        }
-
-        .video-container {
-            flex: 1;
-            background: var(--dark-bg);
-            position: relative;
-            min-height: 0;
-            aspect-ratio: 16 / 9;
-        }
-
-        .video-iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            position: absolute;
-            top: 0;
-            left: 0;
-        }
-
-        .call-header {
-            display: none;
-            position: sticky;
-            top: 0;
-            background: linear-gradient(90deg, var(--dark-bg), var(--card-bg));
-            padding: 0.5rem 1rem;
-            border-bottom: 1px solid var(--border-color);
-            z-index: 999;
-            height: 60px;
-            box-shadow: 0 2px 15px rgba(0,0,0,0.3);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .call-header.active {
-            display: flex;
-        }
-
-        .header-logo {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-        }
-
-        .header-logo i {
-            margin-right: 0.5rem;
-        }
-
-        .call-info {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            flex-grow: 1;
-            justify-content: center;
-        }
-
-        .call-title, .user-info, .call-timer {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            white-space: nowrap;
-        }
-
-        .call-title i, .user-info i, .call-timer i {
-            margin-left: 0.3rem;
-        }
-
-        .top-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .menu-btn {
-            background: none;
-            border: none;
-            color: var(--text-primary);
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 0.2rem;
-            transition: var(--transition);
-        }
-
-        .menu-btn:hover {
-            color: var(--primary-color);
-        }
-
-        .side-menu {
-            position: fixed;
-            top: 60px;
-            left: -250px;
-            width: 250px;
-            height: calc(100vh - 60px);
-            background: var(--card-bg);
-            border-right: 1px solid var(--border-color);
-            transition: var(--transition);
-            z-index: 1000;
-            padding: 1rem;
-        }
-
-        .side-menu.active {
-            left: 0;
-        }
-
-        .menu-items {
-            list-style: none;
-            margin-bottom: 1.5rem;
-        }
-
-        .menu-items li {
-            margin-bottom: 0.8rem;
-        }
-
-        .menu-items a {
-            color: var(--text-primary);
-            text-decoration: none;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem;
-            border-radius: 4px;
-            transition: var(--transition);
-        }
-
-        .menu-items a:hover {
-            background: var(--dark-bg);
-        }
-
-        .call-info-box {
-            padding: 1rem;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 8px;
-        }
-
-        .call-info-item {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 0.6rem;
-            font-size: 0.85rem;
-        }
-
-        .call-info-label {
-            color: var(--text-secondary);
-        }
-
-        .call-info-value {
-            color: var(--warning);
-        }
-
-        @media (max-width: 768px) {
-            .guide-container {
-                margin: 1rem;
-                padding: 1rem;
-            }
-            .guide-header h1 {
-                font-size: 1.5rem;
-            }
-            .section-title {
-                font-size: 1.3rem;
-            }
-            .feature-grid {
-                grid-template-columns: repeat(auto-fit, minmax(100%, 1fr));
-            }
-            .call-header {
-                padding: 0.3rem 0.5rem;
-            }
-            .call-info {
-                gap: 0.5rem;
-            }
-            .call-title, .user-info, .call-timer {
-                font-size: 0.75rem;
-            }
-        }
-    
-/* ===== RemoteVM Premium Guide UI: presentation-only layer ===== */
-:root {
-  color-scheme: dark;
-  --primary-color: #3b82f6;
-  --secondary-color: #2563eb;
-  --dark-bg: #080f1e;
-  --card-bg: #111d31;
-  --text-primary: #f3f7ff;
-  --text-secondary: #9aacc5;
-  --border-color: rgba(148,163,184,.18);
-  --ui-shadow: 0 24px 70px rgba(0,0,0,.34);
-}
-html { scroll-behavior: smooth; }
-body {
-  background:
-    radial-gradient(ellipse at 12% 8%, rgba(37,99,235,.16), transparent 38%),
-    radial-gradient(ellipse at 90% 80%, rgba(6,182,212,.09), transparent 34%),
-    var(--dark-bg);
-  line-height: 1.85;
-}
-.guide-container {
-  max-width: 1040px;
-  margin: clamp(1rem, 4vw, 3rem) auto;
-  padding: clamp(1.15rem, 4vw, 2.6rem);
-  border-radius: 24px;
-  border: 1px solid rgba(148,163,184,.2);
-  background: linear-gradient(155deg, rgba(24,40,65,.96), rgba(12,23,41,.97));
-  box-shadow: var(--ui-shadow);
-}
-.guide-header { padding: 0 0 1.7rem; border-bottom: 1px solid rgba(59,130,246,.42); }
-.guide-header h1 { font-size: clamp(1.45rem, 4vw, 2.2rem); line-height: 1.65; }
-.guide-header p, .section-intro-text { line-height: 2; }
-.section-title {
-  margin-top: 2.3rem;
-  margin-bottom: 1.15rem;
-  padding-right: 1rem;
-  border-right-width: 3px;
-  font-size: clamp(1.2rem, 3vw, 1.55rem);
-}
-.feature-grid { gap: 1rem; }
-.feature-item, .role-card {
-  padding: 1.35rem;
-  border: 1px solid rgba(148,163,184,.16);
-  border-radius: 16px;
-  background: linear-gradient(145deg, rgba(5,13,26,.72), rgba(17,35,58,.78));
-  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-.feature-item { border-left: 0; border-right: 3px solid #38bdf8; }
-.feature-item:hover, .role-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(56,189,248,.4);
-  box-shadow: 0 14px 32px rgba(0,0,0,.2);
-}
-.feature-item i { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(56,189,248,.1); }
-.role-section { gap: 1rem; }
-.role-card h3 { line-height: 1.8; }
-.section-divider { border-color: rgba(148,163,184,.14); margin: 2.5rem 0; }
-.btn { min-height: 46px; border-radius: 11px; padding: .7rem 1.2rem; }
-.btn-primary { background: linear-gradient(135deg,#3b82f6,#2563eb); }
-.btn-success { background: linear-gradient(135deg,#10b981,#059669); }
-:where(button,a,input,[tabindex="0"]):focus-visible { outline: 2px solid #67e8f9; outline-offset: 3px; }
-@media (max-width: 640px) {
-  .guide-container { margin: .75rem; padding: 1.1rem .95rem; border-radius: 18px; }
-  .guide-header h1 { flex-wrap: wrap; gap: .35rem; }
-  .feature-grid { grid-template-columns: 1fr; gap: .8rem; }
-  .role-card { padding: 1.1rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-}
-
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081321">
+  <title>مرکز راهنمای تماس تصویری | RemoteVM</title>
+  <meta name="description" content="راهنمای گام‌به‌گام ایجاد و پیوستن به تماس تصویری RemoteVM، تنظیم مجوز دوربین و میکروفون و رفع خطاهای رایج.">
+  <link rel="canonical" href="https://call.remotevm.ir/guide">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-Variable-font-face.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111f;
+      --surface: #0e1b2d;
+      --surface-2: #12243a;
+      --surface-3: #172c45;
+      --line: rgba(157,184,216,.15);
+      --text: #edf5ff;
+      --muted: #a4b5ca;
+      --blue: #5b9cff;
+      --cyan: #59d5e8;
+      --green: #4bd2a0;
+      --amber: #f6c66b;
+      --red: #ff8585;
+      --radius: 20px;
+      --shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 12% 0%, rgba(55,116,208,.18), transparent 34rem),
+        radial-gradient(ellipse at 100% 42%, rgba(37,173,190,.09), transparent 30rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Vazirmatn, Tahoma, sans-serif;
+      line-height: 1.9;
+    }
+    a { color: inherit; }
+    a:focus-visible, summary:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 8px; }
+    .shell { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:22px 0; }
+    .brand { display:flex; align-items:center; gap:12px; text-decoration:none; font-weight:800; letter-spacing:.2px; }
+    .brand-mark { display:grid; place-items:center; width:42px; height:42px; border-radius:14px; color:#07111f; background:linear-gradient(135deg,var(--cyan),var(--blue)); box-shadow:0 8px 28px rgba(70,160,235,.25); }
+    .top-links { display:flex; align-items:center; gap:10px; }
+    .top-links a { text-decoration:none; color:var(--muted); padding:8px 13px; border-radius:999px; font-size:.9rem; }
+    .top-links a:hover { color:var(--text); background:rgba(255,255,255,.06); }
+    .top-links .primary-link { color:#061321; background:linear-gradient(135deg,#8ce8ed,#75aaff); font-weight:800; }
+    .hero { position:relative; overflow:hidden; padding:clamp(28px,5vw,58px); border:1px solid var(--line); border-radius:28px; background:linear-gradient(125deg,rgba(22,48,77,.96),rgba(11,27,46,.96)); box-shadow:var(--shadow); }
+    .hero:after { content:""; position:absolute; width:330px; height:330px; border:1px solid rgba(100,183,255,.13); border-radius:50%; left:-110px; top:-160px; box-shadow:0 0 0 35px rgba(100,183,255,.025),0 0 0 75px rgba(100,183,255,.02); pointer-events:none; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; color:var(--cyan); font-size:.82rem; font-weight:700; letter-spacing:.3px; }
+    .eyebrow:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 0 5px rgba(75,210,160,.1); }
+    h1 { max-width:760px; margin:14px 0 12px; font-size:clamp(2rem,5vw,3.45rem); line-height:1.45; letter-spacing:-1.2px; }
+    .hero-copy { max-width:720px; color:#b7c8dc; font-size:1.04rem; margin:0; }
+    .hero-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:26px; }
+    .button { display:inline-flex; justify-content:center; align-items:center; gap:9px; min-height:46px; padding:10px 19px; border:1px solid var(--line); border-radius:13px; text-decoration:none; font-weight:750; transition:transform .2s ease,border-color .2s ease,background .2s ease; }
+    .button:hover { transform:translateY(-2px); border-color:rgba(110,190,255,.45); }
+    .button.primary { color:#061321; border:0; background:linear-gradient(135deg,#8ce8ed,#76aaff); }
+    .button.secondary { color:var(--text); background:rgba(255,255,255,.045); }
+    .hero-meta { display:flex; flex-wrap:wrap; gap:18px; margin-top:25px; color:var(--muted); font-size:.82rem; }
+    .hero-meta span { display:flex; align-items:center; gap:7px; }
+    .layout { display:grid; grid-template-columns:250px minmax(0,1fr); gap:28px; align-items:start; margin:30px 0 64px; }
+    .toc { position:sticky; top:18px; padding:20px 16px; border:1px solid var(--line); border-radius:18px; background:rgba(14,27,45,.82); backdrop-filter:blur(14px); }
+    .toc-title { margin:0 8px 12px; color:#e8f2ff; font-size:.95rem; }
+    .toc nav { display:grid; gap:4px; }
+    .toc a { padding:8px 10px; border-radius:9px; text-decoration:none; color:var(--muted); font-size:.86rem; transition:background .2s,color .2s; }
+    .toc a:hover { color:var(--text); background:rgba(91,156,255,.1); }
+    main { min-width:0; }
+    .section { margin-bottom:24px; padding:clamp(20px,3.5vw,34px); border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(145deg,rgba(17,34,55,.94),rgba(11,24,41,.94)); }
+    .section-heading { display:flex; align-items:flex-start; gap:14px; margin-bottom:18px; }
+    .section-icon { flex:0 0 42px; display:grid; place-items:center; width:42px; height:42px; border-radius:13px; color:var(--cyan); background:rgba(89,213,232,.1); font-size:1.05rem; font-weight:800; }
+    h2 { margin:0; font-size:clamp(1.25rem,3vw,1.65rem); line-height:1.6; }
+    h3 { margin:0 0 8px; font-size:1.06rem; }
+    p { margin:8px 0 14px; color:var(--muted); }
+    .lead { margin:0; }
+    .grid-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .info-card { padding:19px; border:1px solid var(--line); border-radius:15px; background:rgba(5,15,28,.45); }
+    .info-card p { margin-bottom:0; font-size:.92rem; }
+    .tag { display:inline-flex; margin-bottom:10px; padding:3px 9px; border-radius:999px; color:var(--cyan); background:rgba(89,213,232,.09); font-size:.75rem; font-weight:750; }
+    .steps { display:grid; gap:12px; counter-reset:step; margin:18px 0 0; padding:0; list-style:none; }
+    .steps li { position:relative; min-height:58px; padding:13px 58px 13px 16px; border:1px solid var(--line); border-radius:14px; background:rgba(5,15,28,.35); color:var(--muted); }
+    .steps li:before { counter-increment:step; content:counter(step,decimal-leading-zero); position:absolute; right:14px; top:13px; display:grid; place-items:center; width:32px; height:32px; border-radius:10px; color:var(--cyan); background:rgba(89,213,232,.1); font-size:.76rem; font-weight:800; }
+    .steps strong { color:var(--text); }
+    .callout { display:flex; gap:12px; margin:18px 0 0; padding:15px 17px; border:1px solid rgba(89,213,232,.2); border-right:3px solid var(--cyan); border-radius:12px; background:rgba(89,213,232,.055); color:#c1d3e7; font-size:.91rem; }
+    .callout.warning { border-color:rgba(246,198,107,.22); border-right-color:var(--amber); background:rgba(246,198,107,.055); }
+    .callout.success { border-color:rgba(75,210,160,.22); border-right-color:var(--green); background:rgba(75,210,160,.055); }
+    .callout strong { color:var(--text); }
+    .checklist { display:grid; gap:9px; margin:14px 0 0; padding:0; list-style:none; }
+    .checklist li { position:relative; padding-right:25px; color:var(--muted); }
+    .checklist li:before { content:"✓"; position:absolute; right:0; color:var(--green); font-weight:900; }
+    .table-wrap { overflow-x:auto; margin-top:15px; border:1px solid var(--line); border-radius:14px; }
+    table { width:100%; border-collapse:collapse; min-width:570px; text-align:right; }
+    th,td { padding:13px 15px; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { color:#dceaff; background:rgba(91,156,255,.09); font-size:.88rem; }
+    td { color:var(--muted); font-size:.88rem; }
+    tr:last-child td { border-bottom:0; }
+    td:first-child { color:var(--text); font-weight:700; white-space:nowrap; }
+    .faq-list { display:grid; gap:10px; margin-top:16px; }
+    details { border:1px solid var(--line); border-radius:13px; background:rgba(5,15,28,.35); }
+    summary { position:relative; cursor:pointer; padding:15px 18px; padding-left:44px; color:var(--text); font-weight:700; list-style:none; }
+    summary::-webkit-details-marker { display:none; }
+    summary:after { content:"＋"; position:absolute; left:17px; top:13px; color:var(--cyan); font-size:1.1rem; }
+    details[open] summary:after { content:"−"; }
+    details p { padding:0 18px 15px; margin:0; font-size:.92rem; }
+    .final-cta { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:20px; padding:25px 28px; border:1px solid rgba(91,156,255,.25); border-radius:19px; background:linear-gradient(110deg,rgba(37,99,180,.2),rgba(21,105,126,.13)); }
+    .final-cta p { margin:4px 0 0; }
+    footer { padding:0 0 35px; text-align:center; color:#7488a2; font-size:.82rem; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; gap:16px; } .toc { position:static; } .toc nav { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:600px) {
+      .shell { width:min(100% - 24px,1160px); }
+      .topbar { padding:14px 0; }
+      .top-links a:not(.primary-link) { display:none; }
+      .brand-mark { width:38px; height:38px; }
+      .hero { padding:25px 20px; border-radius:21px; }
+      h1 { font-size:1.9rem; letter-spacing:-.5px; }
+      .hero-copy { font-size:.94rem; }
+      .hero-actions { display:grid; grid-template-columns:1fr; }
+      .button { width:100%; }
+      .layout { margin-top:16px; }
+      .toc { padding:14px 11px; }
+      .toc nav { grid-template-columns:1fr 1fr; }
+      .toc a { font-size:.8rem; padding:7px 8px; }
+      .section { padding:19px 16px; border-radius:16px; }
+      .grid-2 { grid-template-columns:1fr; }
+      .section-heading { gap:10px; }
+      .section-icon { flex-basis:37px; width:37px; height:37px; }
+      .steps li { padding-right:53px; }
+      .final-cta { padding:20px; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
+    }
+  </style>
 </head>
 <body>
-
-
-    <header class="call-header" id="callHeader">
-        <div class="header-logo">
-            <i class="fas fa-video"></i> RemoteVM
-        </div>
-        <div class="call-info">
-            <div class="call-title"><i class="fas fa-video"></i><span id="callNameDisplay">تماس تصویری</span></div>
-            <div class="user-info" id="userInfoDisplay"><i class="fas fa-user"></i><span id="userNameDisplay">کاربر</span></div>
-            <div class="call-timer"><i class="fas fa-clock"></i><span id="callTimer">00:00:00</span></div>
-        </div>
-        <div class="top-controls">
-            <button class="menu-btn" onclick="toggleSideMenu()" aria-label="باز کردن منو"><i class="fas fa-bars"></i></button>
-  
-        </div>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="RemoteVM، صفحه اصلی">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>RemoteVM <span style="color:var(--muted);font-weight:500">/ راهنما</span></span>
+      </a>
+      <nav class="top-links" aria-label="پیوندهای اصلی">
+        <a href="#quick-start">شروع سریع</a>
+        <a href="#troubleshooting">عیب‌یابی</a>
+        <a class="primary-link" href="/">ورود به تماس <span aria-hidden="true">←</span></a>
+      </nav>
     </header>
 
-    <div class="side-menu" id="sideMenu">
-        <div class="call-info-box" id="callInfoBox">
-            <div class="call-info-item">
-                <span class="call-info-label">شناسه اتاق:</span>
-                <span class="call-info-value" id="menuRoomId"></span>
-            </div>
-            <div class="call-info-item" id="menuPasswordSection">
-                <span class="call-info-label">رمز عبور:</span>
-                <span class="call-info-value" id="menuRoomPassword"></span>
-            </div>
-            <div class="call-info-item">
-                <span class="call-info-label">لینک تماس:</span>
-                <span class="call-info-value" id="menuRoomLink"></span>
-            </div>
-        </div>
-        <ul class="menu-items">
-            <li><a href="/" target="_blank" rel="noopener noreferrer" aria-label="صفحه اصلی"><i class="fas fa-home"></i> خانه</a></li>
-            <li><a href="/guide" target="_blank" rel="noopener noreferrer" aria-label="راهنما"><i class="fas fa-question-circle"></i> راهنما</a></li>
-            <li><a href="https://seccam.remotevm.ir" target="_blank" rel="noopener noreferrer"><i class="fas fa-eye"></i> Security Cam</a></li>
-            <li><a href="https://remotevm.ir/product" target="_blank" rel="noopener noreferrer"><i class="fas fa-box-open"></i> محصولات</a></li>
-        </ul>
-    </div>
+    <section class="hero" aria-labelledby="page-title">
+      <span class="eyebrow">REMOTEVM HELP CENTER</span>
+      <h1 id="page-title">برای یک تماس روان، از همین‌جا شروع کنید.</h1>
+      <p class="hero-copy">راهنمای ایجاد اتاق، دعوت از شرکت‌کنندگان، فعال‌کردن دوربین و میکروفون و حل خطاهای متداول تماس تصویری. مراحل را متناسب با نقش خود دنبال کنید.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#host-guide">من میزبان جلسه هستم <span aria-hidden="true">←</span></a>
+        <a class="button secondary" href="#participant-guide">می‌خواهم به جلسه بپیوندم</a>
+      </div>
+      <div class="hero-meta">
+        <span>● راهنمای گام‌به‌گام</span>
+        <span>◷ قابل استفاده در موبایل و دسکتاپ</span>
+        <span>⌁ بدون نیاز به نصب برنامه جداگانه</span>
+      </div>
+    </section>
 
-    <div class="guide-container">
-        <header class="guide-header">
-            <h1>
-                <i class="fas fa-video" style="color: var(--primary-color);"></i>
-                راهنمای استفاده و تماس تصویری <span class="app-name">RemoteVM</span>
-            </h1>
-            <p>راهنمای جامع استفاده از تماس تصویری RemoteVM برای جلسات ویدیویی امن و حرفه‌ای.</p>
-        </header>
+    <div class="layout">
+      <aside class="toc" aria-label="فهرست مطالب">
+        <h2 class="toc-title">در این راهنما</h2>
+        <nav>
+          <a href="#quick-start">شروع سریع</a>
+          <a href="#host-guide">ایجاد تماس</a>
+          <a href="#participant-guide">پیوستن به تماس</a>
+          <a href="#permissions">دوربین و میکروفون</a>
+          <a href="#call-room">محیط تماس</a>
+          <a href="#troubleshooting">رفع خطاها</a>
+          <a href="#faq">پرسش‌های متداول</a>
+        </nav>
+      </aside>
 
-        <section id="introduction">
-            <h2 class="section-title">معرفی و ویژگی‌های کلیدی</h2>
-            <p class="section-intro-text">
-                RemoteVM یک پلتفرم پیشرفته تماس تصویری است که برای ارائه تجربه‌ای روان و امن در جلسات ویدیویی طراحی شده است.
-            </p>
-
-            <div class="feature-grid">
-                <div class="feature-item">
-                    <i class="fas fa-mobile-alt"></i>
-                    <h4>طراحی واکنش‌گرا</h4>
-                    <p>سازگاری کامل با انواع دستگاه‌ها برای دسترسی آسان به تماس‌ها.</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-lock"></i>
-                    <h4>امنیت بالا</h4>
-                    <p>استفاده از رمز عبور و اعتبار سنجی برای جلسات ایمن.</p>
-                </div>
-                <div class="feature-item">
-                    <i class="fas fa-plug"></i>
-                    <h4>عملکرد بهینه</h4>
-                    <p>بهره‌وری بالا با بارگذاری سریع منابع.</p>
-                </div>
-            </div>
+      <main id="main-content">
+        <section class="section" id="quick-start">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">01</span>
+            <div><h2>شروع سریع</h2><p class="lead">برای ورود به جلسه فقط به نام، شناسه اتاق و در صورت فعال‌بودن، رمز عبور نیاز دارید.</p></div>
+          </div>
+          <div class="grid-2">
+            <article class="info-card">
+              <span class="tag">HOST</span>
+              <h3>جلسه جدید بسازید</h3>
+              <p>گزینه ایجاد تماس را انتخاب کنید، نام و شناسه اتاق را وارد کنید و پس از ساخت اتاق، اطلاعات دعوت را برای دیگران بفرستید.</p>
+            </article>
+            <article class="info-card">
+              <span class="tag">PARTICIPANT</span>
+              <h3>به جلسه موجود بپیوندید</h3>
+              <p>گزینه پیوستن را انتخاب کنید و نام، شناسه اتاق و رمز دریافتی از میزبان را وارد کنید.</p>
+            </article>
+          </div>
+          <div class="callout"><strong>پیش‌نیاز:</strong><span>از نسخه به‌روز مرورگر استفاده کنید. برای دسترسی به دوربین و میکروفون، صفحه باید از طریق اتصال امن HTTPS باز شده باشد.</span></div>
         </section>
 
-        <hr class="section-divider">
-
-        <section id="roles-guide">
-            <h2 class="section-title">راهنمای ورود بر اساس نقش</h2>
-            <p class="section-intro-text">
-                در صفحه ورود، می‌توانید نقش خود را به عنوان «میزبان» یا «شرکت‌کننده» انتخاب کنید تا فرم مناسب نمایش داده شود.
-            </p>
-
-            <div class="role-section">
-                <div class="role-card">
-                    <h3><i class="fas fa-user-tie"></i> راهنمای میزبان</h3>
-                    <p class="role-description">این نقش برای مدیریت و ایجاد جلسات ویدیویی جدید است.</p>
-                    <ul class="role-steps">
-                        <li><strong>انتخاب نقش:</strong> دکمه **«ایجاد تماس جدید»** را انتخاب کنید.</li>
-                        <li><strong>فرم ایجاد تماس:</strong>
-                            <ul class="nested-steps">
-                                <li>**نام شما:** نام کامل خود را وارد کنید (اجباری).</li>
-                                <li>**شناسه اتاق:** یک شناسه منحصر به فرد (فقط حروف انگلیسی و اعداد، حداقل ۶ کاراکتر) انتخاب کنید (اجباری).</li>
-                                <li>**رمز عبور اتاق:** رمز عبوری برای امنیت جلسه (اختیاری).</li>
-                            </ul>
-                        </li>
-                        <li><strong>ورود:</strong> دکمه **«ایجاد و ورود»** را بزنید.</li>
-                        <li><strong>اشتراک‌گذاری:</strong> شناسه و رمز را با شرکت‌کنندگان به اشتراک بگذارید.</li>
-                    </ul>
-                </div>
-
-                <div class="role-card">
-                    <h3><i class="fas fa-users"></i> راهنمای شرکت‌کننده</h3>
-                    <p class="role-description">این نقش برای پیوستن به جلسات ویدیویی موجود است.</p>
-                    <ul class="role-steps">
-                        <li><strong>انتخاب نقش:</strong> دکمه **«پیوستن به تماس»** را انتخاب کنید.</li>
-                        <li><strong>فرم پیوستن به تماس:</strong>
-                            <ul class="nested-steps">
-                                <li>**نام شما:** نامی که در جلسه نمایش داده شود (اجباری).</li>
-                                <li>**شناسه اتاق:** شناسه‌ای که میزبان ارائه کرده است (اجباری).</li>
-                                <li>**رمز عبور اتاق:** رمز عبور دریافت‌شده از میزبان (در صورت وجود).</li>
-                            </ul>
-                        </li>
-                        <li><strong>ورود:</strong> دکمه **«ورود به تماس»** را فشار دهید.</li>
-                        <li><strong>پیام خطا:</strong> در صورت نادرست بودن اطلاعات، پیام خطا نمایش داده می‌شود.</li>
-                    </ul>
-                </div>
-            </div>
+        <section class="section" id="host-guide">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">02</span>
+            <div><h2>راهنمای میزبان؛ ایجاد تماس جدید</h2><p class="lead">میزبان اتاق را ایجاد می‌کند و اطلاعات لازم برای ورود را در اختیار شرکت‌کنندگان قرار می‌دهد.</p></div>
+          </div>
+          <ol class="steps">
+            <li><strong>ایجاد تماس جدید</strong> را در صفحه اصلی انتخاب کنید.</li>
+            <li>نام نمایشی خود را وارد کنید تا دیگران شما را در جلسه تشخیص دهند.</li>
+            <li>شناسه اتاق را وارد کنید. شناسه باید حداقل ۶ نویسه و فقط شامل حروف انگلیسی و اعداد باشد.</li>
+            <li>در صورت نیاز، برای اتاق رمز عبور تعیین کنید. رمز را از طریق یک مسیر امن برای افراد دعوت‌شده بفرستید.</li>
+            <li><strong>ایجاد و ورود</strong> را بزنید. پس از نمایش اطلاعات اتاق، شناسه، رمز و لینک تماس را با شرکت‌کنندگان به اشتراک بگذارید.</li>
+            <li>برای ورود به محیط تماس، دکمه <strong>ورود به تماس</strong> را انتخاب کنید و درخواست مجوز مرورگر را بررسی کنید.</li>
+          </ol>
+          <div class="callout success"><strong>نکته:</strong><span>پیش از ارسال دعوت، شناسه اتاق و رمز را بررسی کنید. اگر برای اتاق رمز تعیین کرده‌اید، ارسال لینک به‌تنهایی برای ورود کافی نیست.</span></div>
         </section>
 
-        <hr class="section-divider">
-
-        <section id="call-interface">
-            <h2 class="section-title">راهنمای محیط تماس تصویری</h2>
-            <p class="section-intro-text">
-                پس از ورود موفق، وارد محیط تماس خواهید شد که شامل اجزای زیر است:
-            </p>
-
-            <div class="role-section">
-                <div class="role-card">
-                    <h3><i class="fas fa-desktop"></i> نوار ابزار بالا (Header)</h3>
-                    <ul class="interface-features">
-                        <li>**عنوان تماس:** نمایش نام جلسه به رنگ آبی.</li>
-                        <li>**نام کاربر:** نمایش نام شما.</li>
-                        <li>**زمان تماس:** نمایش مدت زمان فعال بودن تماس.</li>
-                        <li>**دکمه منو:** دسترسی به منوی کناری برای اطلاعات بیشتر.</li>
-                    </ul>
-                </div>
-
-                <div class="role-card">
-                    <h3><i class="fas fa-video"></i> ناحیه نمایش ویدیو</h3>
-                    <ul class="interface-features">
-                        <li>**Video Container:** محل نمایش محتوای ویدیویی اصلی.</li>
-                        <li>**دکمه تمام‌صفحه:** برای ورود به حالت تمام‌صفحه.</li>
-                    </ul>
-                </div>
-
-                <div class="role-card">
-                    <h3><i class="fas fa-bars"></i> منوی همبرگری</h3>
-                    <ul class="interface-features">
-                        <li>**منو:** لینک‌های ناوبری سریع.</li>
-                        <li>**اطلاعات تماس:** نمایش شناسه، رمز، و لینک با قابلیت کپی.</li>
-                    </ul>
-                </div>
-            </div>
+        <section class="section" id="participant-guide">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">03</span>
+            <div><h2>راهنمای شرکت‌کننده؛ پیوستن به تماس</h2><p class="lead">اطلاعات ورود را از میزبان دریافت کنید و مطمئن شوید شناسه و رمز را دقیق وارد می‌کنید.</p></div>
+          </div>
+          <ol class="steps">
+            <li>در صفحه اصلی گزینه <strong>پیوستن به تماس</strong> را انتخاب کنید.</li>
+            <li>نام نمایشی خود را وارد کنید.</li>
+            <li>شناسه اتاقی را که میزبان ارسال کرده است وارد کنید.</li>
+            <li>اگر اتاق رمز دارد، رمز را در فیلد مربوط وارد کنید.</li>
+            <li>روی <strong>ورود به تماس</strong> بزنید و در صورت نمایش درخواست مرورگر، دسترسی‌های لازم را تأیید کنید.</li>
+          </ol>
+          <div class="callout warning"><strong>ورود ناموفق:</strong><span>اگر پیام خطای اتاق یا رمز دریافت کردید، از میزبان بخواهید شناسه و رمز صحیح را دوباره ارسال کند؛ فاصله اضافی ابتدا یا انتهای متن را نیز حذف کنید.</span></div>
         </section>
 
-        <hr class="section-divider">
-
-        <section id="error-handling">
-            <h2 class="section-title">پیام‌ها و مدیریت خطا</h2>
-            <div class="role-card">
-                <h3><i class="fas fa-exclamation-triangle" style="color: var(--danger);"></i> مدیریت خطا و پیام‌ها</h3>
-                <ul class="interface-features">
-                    <li>**پیام‌های خطا:** نمایش با رنگ قرمز در صورت خطا.</li>
-                    <li>**در حال بارگذاری:** صفحه شفاف با آیکون چرخشی هنگام اتصال.</li>
-                    <li>**پیام موفقیت:** پیام‌های لحظه‌ای با رنگ سبز.</li>
-                </ul>
-            </div>
+        <section class="section" id="permissions">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">04</span>
+            <div><h2>تنظیم دسترسی دوربین و میکروفون</h2><p class="lead">در جریان فعلی RemoteVM، درخواست دسترسی رسانه توسط سرویس تماسِ داخل صفحه انجام می‌شود؛ لازم نیست پیش از بازشدن محیط تماس، مجوز را از صفحه راهنما یا فرم ورود درخواست کنید.</p></div>
+          </div>
+          <ol class="steps">
+            <li>ابتدا اتاق را ایجاد کنید یا با اطلاعات دریافتی به آن بپیوندید.</li>
+            <li>پس از انتخاب ورود به تماس، منتظر نمایش پیام مجوز مرورگر بمانید.</li>
+            <li>برای استفاده از تصویر و صدا، گزینه <strong>Allow / مجاز است</strong> را برای دوربین و میکروفون انتخاب کنید.</li>
+            <li>اگر چند دوربین یا میکروفون دارید، دستگاه درست را در تنظیمات مرورگر یا محیط تماس انتخاب کنید.</li>
+            <li>اگر قبلاً دسترسی را مسدود کرده‌اید، مجوز سایت را از تنظیمات مرورگر به حالت Allow تغییر دهید و صفحه تماس را دوباره بارگذاری کنید.</li>
+          </ol>
+          <div class="callout"><strong>تفاوت مهم:</strong><span>نمایش پنجره مجوز به تنظیمات مرورگر و سیستم‌عامل وابسته است. صفحه اصلی RemoteVM نمی‌تواند نتیجه مجوز یک سرویس cross-origin را مستقیماً بخواند یا دسترسی سخت‌افزاری را تضمین کند.</span></div>
+          <div class="grid-2" style="margin-top:14px">
+            <article class="info-card">
+              <h3>اگر قبلاً Block زده‌اید</h3>
+              <p>روی آیکون تنظیمات/قفل کنار نوار آدرس مرورگر بزنید، مجوز Camera و Microphone را روی Allow قرار دهید و صفحه را Refresh کنید. نام گزینه‌ها ممکن است بین مرورگرها کمی متفاوت باشد.</p>
+            </article>
+            <article class="info-card">
+              <h3>اگر مجوز فعال است اما دستگاه کار نمی‌کند</h3>
+              <p>تنظیمات حریم خصوصی سیستم‌عامل را بررسی کنید، دسترسی مرورگر به دوربین و میکروفون را فعال کنید و برنامه دیگری را که از دستگاه استفاده می‌کند ببندید.</p>
+            </article>
+          </div>
         </section>
+
+        <section class="section" id="call-room">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">05</span>
+            <div><h2>آشنایی با محیط تماس</h2><p class="lead">پس از بارگذاری سرویس تماس، کنترل‌های جلسه در محیط ویدیویی در دسترس قرار می‌گیرند.</p></div>
+          </div>
+          <div class="grid-2">
+            <article class="info-card"><h3>نوار بالای صفحه</h3><p>اطلاعات اتاق، نام نمایشی و مدت زمان تماس در سربرگ برنامه نمایش داده می‌شود.</p></article>
+            <article class="info-card"><h3>محیط ویدیو</h3><p>تصویر تماس در بخش اصلی صفحه قرار می‌گیرد. کنترل‌های تصویر و صدا ممکن است بر اساس رابط سرویس تماس نمایش داده شوند.</p></article>
+            <article class="info-card"><h3>منوی کناری</h3><p>از منوی همبرگری برای مشاهده اطلاعات اتاق و دسترسی به پیوندهای مرتبط استفاده کنید.</p></article>
+            <article class="info-card"><h3>خروج از جلسه</h3><p>برای پایان‌دادن به حضور خود، از کنترل خروج در محیط تماس استفاده کنید و پیش از بستن صفحه از پایان جلسه مطمئن شوید.</p></article>
+          </div>
+        </section>
+
+        <section class="section" id="troubleshooting">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">06</span>
+            <div><h2>عیب‌یابی و رفع خطاهای رایج</h2><p class="lead">ابتدا نوع خطا را مشخص کنید؛ مشکل مجوز دستگاه با مشکل اتصال به اتاق یکسان نیست.</p></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>مشکل</th><th>علت احتمالی</th><th>اقدام پیشنهادی</th></tr></thead>
+              <tbody>
+                <tr><td>درخواست مجوز نمایش داده نمی‌شود</td><td>مجوز قبلاً مسدود شده یا مرورگر درخواست را به خاطر سپرده است.</td><td>تنظیمات سایت کنار نوار آدرس را باز کنید، Camera و Microphone را روی Allow قرار دهید و صفحه را بارگذاری مجدد کنید.</td></tr>
+                <tr><td>دوربین یا میکروفون شناسایی نمی‌شود</td><td>دستگاه متصل نیست، توسط برنامه دیگری استفاده می‌شود یا دسترسی سیستم‌عامل بسته است.</td><td>اتصال دستگاه، تنظیمات حریم خصوصی سیستم‌عامل و برنامه‌های در حال استفاده از دوربین/میکروفون را بررسی کنید.</td></tr>
+                <tr><td>تصویر یا صدا فعال نمی‌شود</td><td>دستگاه اشتباه انتخاب شده یا مجوز یکی از ورودی‌ها داده نشده است.</td><td>مجوز هر دو دستگاه را بررسی کنید و ورودی صحیح را در کنترل‌های سرویس تماس انتخاب کنید.</td></tr>
+                <tr><td>شناسه اتاق پذیرفته نمی‌شود</td><td>شناسه ناقص، دارای فاصله یا دارای نویسه غیرمجاز است.</td><td>شناسه را دوباره از میزبان دریافت کنید؛ شناسه باید حداقل ۶ کاراکتر و شامل حروف انگلیسی و اعداد باشد.</td></tr>
+                <tr><td>رمز عبور اشتباه است</td><td>رمز واردشده با رمز اتاق مطابقت ندارد.</td><td>رمز را بدون فاصله اضافی کپی کنید و در صورت نیاز از میزبان رمز جدید بگیرید.</td></tr>
+                <tr><td>صفحه تماس بارگذاری نمی‌شود</td><td>اختلال شبکه، محدودیت مرورگر یا عدم دسترسی به سرویس تماس.</td><td>اتصال اینترنت را بررسی کنید، صفحه را یک‌بار Refresh کنید و در صورت تداوم مشکل، مرورگر دیگری را امتحان کنید.</td></tr>
+                <tr><td>اتصال قطع و دوباره برقرار می‌شود</td><td>نوسان شبکه یا محدودیت اتصال دستگاه.</td><td>کیفیت اتصال اینترنت را بررسی کنید، دانلودهای سنگین را متوقف کنید و در صورت امکان از شبکه پایدارتر استفاده کنید.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout warning"><strong>حریم خصوصی:</strong><span>مجوز دوربین و میکروفون را فقط برای سایتی فعال کنید که به آن اعتماد دارید. پس از پایان جلسه، در صورت نیاز مجوزهای موقت را از تنظیمات مرورگر لغو کنید.</span></div>
+        </section>
+
+        <section class="section" id="faq">
+          <div class="section-heading">
+            <span class="section-icon" aria-hidden="true">07</span>
+            <div><h2>پرسش‌های متداول</h2><p class="lead">پاسخ کوتاه به پرسش‌هایی که هنگام ورود به جلسه مطرح می‌شوند.</p></div>
+          </div>
+          <div class="faq-list">
+            <details><summary>آیا برای شرکت در تماس باید برنامه‌ای نصب کنم؟</summary><p>برای استفاده معمول، از مرورگر به‌روز استفاده کنید. اگر مرورگر برای دسترسی به دوربین و میکروفون درخواست مجوز کرد، آن را فقط در صورت تمایل به استفاده از این دستگاه‌ها تأیید کنید.</p></details>
+            <details><summary>آیا بدون دوربین یا میکروفون می‌توانم وارد اتاق شوم؟</summary><p>این موضوع به قابلیت‌ها و تنظیمات سرویس تماس بستگی دارد. اگر فقط قصد مشاهده یا شنیدن دارید، کنترل‌های موجود در محیط تماس را بررسی کنید؛ در صورت الزام سرویس به ورودی رسانه، ممکن است ورود کامل امکان‌پذیر نباشد.</p></details>
+            <details><summary>چرا بعد از انتخاب ورود، مرورگر مجوز می‌خواهد؟</summary><p>مرورگر برای حفاظت از حریم خصوصی، دسترسی به دوربین و میکروفون را از کاربر می‌پرسد. درخواست ممکن است پس از بارگذاری محیط تماس نمایش داده شود.</p></details>
+            <details><summary>اگر به اشتباه دسترسی را رد کنم چه کنم؟</summary><p>مجوز سایت را از تنظیمات کنار نوار آدرس مرورگر تغییر دهید، سپس صفحه تماس را دوباره بارگذاری کنید. اگر سیستم‌عامل نیز دسترسی مرورگر را مسدود کرده باشد، آن تنظیم را هم اصلاح کنید.</p></details>
+            <details><summary>چطور اطلاعات اتاق را برای دیگران ارسال کنم؟</summary><p>پس از ایجاد اتاق، شناسه و لینک تماس را برای شرکت‌کنندگان بفرستید. اگر رمز تعیین کرده‌اید، آن را نیز از مسیر امن جداگانه یا همراه دعوت ارسال کنید.</p></details>
+            <details><summary>آیا صفحه راهنما می‌تواند مجوز دوربین را فعال کند؟</summary><p>خیر. صفحه راهنما فقط دستورالعمل ارائه می‌دهد. درخواست و مدیریت مجوز در زمان ورود به سرویس تماس و توسط مرورگر انجام می‌شود.</p></details>
+          </div>
+        </section>
+
+        <section class="final-cta" aria-label="شروع تماس">
+          <div><h2>آماده شروع جلسه هستید؟</h2><p>به صفحه تماس برگردید و جلسه جدید بسازید یا به اتاق موجود بپیوندید.</p></div>
+          <a class="button primary" href="/">رفتن به صفحه تماس <span aria-hidden="true">←</span></a>
+        </section>
+      </main>
     </div>
-
-    <main class="login-container" id="loginScreen">
-        <div class="login-card">
-            <div class="login-header">
-                <div class="login-logo"><i class="fas fa-video"></i></div>
-                <h1 class="login-title">تماس تصویری RemoteVM</h1>
-                <p class="login-subtitle">پلتفرم تماس تصویری دوطرفه حرفه‌ای</p>
-            </div>
-
-            <section id="actionSelection">
-                <div class="action-buttons">
-                    <div class="action-btn" onclick="selectAction('create')" tabindex="0" role="button" aria-label="ایجاد تماس جدید">
-                        <i class="fas fa-plus-circle"></i>
-                        <h3>ایجاد تماس جدید</h3>
-                        <p>یک جلسه ویدیویی جدید ایجاد کنید</p>
-                    </div>
-                    <div class="action-btn" onclick="selectAction('join')" tabindex="0" role="button" aria-label="پیوستن به تماس">
-                        <i class="fas fa-sign-in-alt"></i>
-                        <h3>پیوستن به تماس</h3>
-                        <p>به جلسه ویدیویی موجود بپیوندید</p>
-                    </div>
-                </div>
-            </section>
-
-            <section class="form-section" id="createCallForm">
-                <h2 style="margin-bottom: 1rem; color: var(--info); font-size: 1.2rem;"><i class="fas fa-plus-circle"></i> ایجاد تماس جدید</h2>
-                <form onsubmit="return false;">
-                    <div class="form-group">
-                        <label class="form-label" for="userName">نام شما <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="userName" placeholder="مثال: علی احمدی" required aria-required="true">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="roomId">شناسه اتاق <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="roomId" placeholder="مثال: call1234" oninput="validateRoomId(this)" maxlength="20" pattern="[a-zA-Z0-9]+" required aria-required="true">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="roomPassword">رمز عبور اتاق (اختیاری)</label>
-                        <input type="password" class="form-input" id="roomPassword" placeholder="رمز عبور امن وارد کنید">
-                    </div>
-                    <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="createCall()">
-                            <i class="fas fa-plus-circle"></i> ایجاد و ورود
-                        </button>
-                        <button type="button" class="btn btn-secondary" onclick="backToActionSelection()">
-                            <i class="fas fa-arrow-right"></i> بازگشت
-                        </button>
-                    </div>
-                </form>
-                <div id="successMessage" style="display: none;">
-                    <div class="success-section">
-                        <div class="success-icon"><i class="fas fa-check-circle"></i></div>
-                        <h3 class="success-title">تماس با موفقیت ایجاد شد!</h3>
-                        <div class="info-box">
-                            <div class="info-item">
-                                <span class="info-label">شناسه اتاق:</span>
-                                <span class="info-value" id="roomIdDisplay"></span>
-                                <button class="copy-btn" onclick="copyText('roomIdDisplay')"><i class="fas fa-copy"></i></button>
-                            </div>
-                            <div class="info-item" id="passwordDisplaySection">
-                                <span class="info-label">رمز عبور:</span>
-                                <span class="info-value" id="roomPassDisplay"></span>
-                                <button class="copy-btn" onclick="copyText('roomPassDisplay')"><i class="fas fa-copy"></i></button>
-                            </div>
-                            <div class="info-item">
-                                <span class="info-label">لینک تماس:</span>
-                                <span class="info-value" id="roomLinkDisplay"></span>
-                                <button class="copy-btn" onclick="copyText('roomLinkDisplay')"><i class="fas fa-copy"></i></button>
-                            </div>
-                        </div>
-                        <p style="text-align: center; color: white;">این اطلاعات را با شرکت‌کنندگان به اشتراک بگذارید</p>
-                        <button class="btn btn-success" onclick="enterCall()">
-                            <i class="fas fa-sign-in-alt"></i> ورود به تماس
-                        </button>
-                    </div>
-                </div>
-            </section>
-
-            <section class="form-section" id="joinCallForm">
-                <h2 style="margin-bottom: 1rem; color: var(--info); font-size: 1.2rem;"><i class="fas fa-sign-in-alt"></i> پیوستن به تماس</h2>
-                <form onsubmit="return false;">
-                    <div class="form-group">
-                        <label class="form-label" for="joinUserName">نام شما <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="joinUserName" placeholder="مثال: علی حسینی" required aria-required="true">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="joinRoomId">شناسه اتاق <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="joinRoomId" placeholder="شناسه دریافت‌شده" required aria-required="true">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="joinRoomPassword">رمز عبور اتاق (در صورت وجود)</label>
-                        <input type="password" class="form-input" id="joinRoomPassword" placeholder="رمز عبور دریافت‌شده">
-                    </div>
-                    <div class="button-group">
-                        <button type="button" class="btn btn-primary" onclick="joinCall()">
-                            <i class="fas fa-sign-in-alt"></i> ورود به تماس
-                        </button>
-                        <button type="button" class="btn btn-secondary" onclick="backToActionSelection()">
-                            <i class="fas fa-arrow-right"></i> بازگشت
-                        </button>
-                    </div>
-                </form>
-            </section>
-        </div>
-    </main>
-
-    <div class="call-container" id="callContainer">
-        <div class="video-section">
-            <div class="video-container">
-                <iframe class="video-iframe" id="mainVideoFrame" allow="camera; microphone; display-capture; fullscreen" allowfullscreen></iframe>
-            </div>
-        </div>
-    </div>
-
-    <div class="toast" id="toast">
-        <i class="fas fa-check-circle"></i>
-        <span id="toastMessage">عملیات با موفقیت انجام شد</span>
-    </div>
-
-    <script>
-        'use strict';
-
-        const SERVER_URL = 'https://server.remotevm.ir';
-        let callInfo = {};
-        let userInfo = {};
-        let localStream = null;
-        let callStartTime = null;
-        let timerInterval = null;
-
-        document.addEventListener('DOMContentLoaded', () => {
-            initializeEventListeners();
-        });
-
-        function initializeEventListeners() {
-            document.addEventListener('keydown', handleKeyboardShortcuts);
-            window.addEventListener('beforeunload', handleBeforeUnload);
-        }
-
-        async function checkMediaAccess() {
-            try {
-                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-                return { success: true, stream };
-            } catch (error) {
-                showToast('دسترسی به دوربین یا میکروفون وجود ندارد. لطفاً مجوزها را بررسی کنید.', 'error');
-                return { success: false, stream: null };
-            }
-        }
-
-        function selectAction(action) {
-            document.getElementById('actionSelection').style.display = 'none';
-            if (action === 'create') {
-                document.getElementById('createCallForm').classList.add('active');
-                generateRoomId();
-            } else {
-                document.getElementById('joinCallForm').classList.add('active');
-            }
-        }
-
-        function generateRoomId() {
-            const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-            let roomId = 'call';
-            for (let i = 0; i < 8; i++) {
-                roomId += chars.charAt(Math.floor(Math.random() * chars.length));
-            }
-            document.getElementById('roomId').value = roomId;
-        }
-
-        function validateRoomId(input) {
-            const value = input.value;
-            const regex = /^[a-zA-Z0-9]{6,}$/;
-            if (!regex.test(value)) {
-                input.value = value.replace(/[^a-zA-Z0-9]/g, '');
-            }
-        }
-
-        function backToActionSelection() {
-            document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
-            document.getElementById('successMessage').style.display = 'none';
-            document.getElementById('actionSelection').style.display = 'block';
-        }
-
-        async function createCall() {
-            const userName = document.getElementById('userName').value.trim();
-            const roomId = document.getElementById('roomId').value.trim();
-            const password = document.getElementById('roomPassword').value.trim();
-
-            if (!userName || !roomId) {
-                showToast('لطفاً همه فیلدهای اجباری را پر کنید', 'error');
-                return;
-            }
-
-            if (!/^[a-zA-Z0-9]{6,}$/.test(roomId)) {
-                showToast('شناسه اتاق باید حداقل ۶ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
-                return;
-            }
-
-            callInfo = { roomId, password };
-            userInfo = { name: userName };
-
-            const link = `${SERVER_URL}/?proxy&room=${roomId}&host${password ? `&p=${password}` : ''}`;
-            document.getElementById('roomIdDisplay').textContent = roomId;
-            document.getElementById('roomPassDisplay').textContent = password || 'بدون رمز';
-            document.getElementById('roomLinkDisplay').textContent = link;
-            document.getElementById('passwordDisplaySection').style.display = password ? 'flex' : 'none';
-            document.getElementById('successMessage').style.display = 'block';
-
-            showToast('تماس با موفقیت ایجاد شد!', 'success');
-        }
-
-        async function enterCall() {
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            loadingOverlay.classList.add('active');
-
-            try {
-                const { success, stream } = await checkMediaAccess();
-                if (!success) throw new Error('Media access failed');
-
-                localStream = stream;
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('callContainer').classList.add('active');
-                document.getElementById('callHeader').classList.add('active');
-
-                document.getElementById('callNameDisplay').textContent = `اتاق ${callInfo.roomId}`;
-                document.getElementById('userNameDisplay').textContent = userInfo.name;
-                document.getElementById('userInfoDisplay').innerHTML = `<i class="fas fa-user"></i> ${userInfo.name}`;
-                updateSideMenu();
-
-                const callUrl = `${SERVER_URL}/?proxy&room=${callInfo.roomId}&host${callInfo.password ? `&p=${callInfo.password}` : ''}`;
-                const iframe = document.getElementById('mainVideoFrame');
-                iframe.src = callUrl;
-
-                iframe.onload = () => {
-                    loadingOverlay.classList.remove('active');
-                    startCallTimer();
-                    showToast('به تماس خوش آمدید!', 'success');
-                };
-            } catch (error) {
-                loadingOverlay.classList.remove('active');
-                showToast('خطا در اتصال به سرور. لطفاً بعداً تلاش کنید.', 'error');
-                if (localStream) {
-                    localStream.getTracks().forEach(track => track.stop());
-                    localStream = null;
-                }
-            }
-        }
-
-        async function joinCall() {
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            loadingOverlay.classList.add('active');
-
-            const userName = document.getElementById('joinUserName').value.trim();
-            const roomId = document.getElementById('joinRoomId').value.trim();
-            const password = document.getElementById('joinRoomPassword').value.trim();
-
-            if (!userName || !roomId) {
-                loadingOverlay.classList.remove('active');
-                showToast('لطفاً همه فیلدهای اجباری را پر کنید', 'error');
-                return;
-            }
-
-            try {
-                const { success, stream } = await checkMediaAccess();
-                if (!success) throw new Error('Media access failed');
-
-                localStream = stream;
-                callInfo = { roomId, password };
-                userInfo = { name: userName };
-
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('callContainer').classList.add('active');
-                document.getElementById('callHeader').classList.add('active');
-
-                document.getElementById('callNameDisplay').textContent = `اتاق ${callInfo.roomId}`;
-                document.getElementById('userNameDisplay').textContent = userInfo.name;
-                document.getElementById('userInfoDisplay').innerHTML = `<i class="fas fa-user"></i> ${userInfo.name}`;
-                updateSideMenu();
-
-                const callUrl = `${SERVER_URL}/?room=${callInfo.roomId}${callInfo.password ? `&p=${callInfo.password}` : ''}`;
-                const iframe = document.getElementById('mainVideoFrame');
-                iframe.src = callUrl;
-
-                iframe.onload = () => {
-                    loadingOverlay.classList.remove('active');
-                    startCallTimer();
-                    showToast('به تماس خوش آمدید!', 'success');
-                };
-            } catch (error) {
-                loadingOverlay.classList.remove('active');
-                showToast('خطا در اتصال به سرور. لطفاً بعداً تلاش کنید.', 'error');
-                if (localStream) {
-                    localStream.getTracks().forEach(track => track.stop());
-                    localStream = null;
-                }
-            }
-        }
-
-        function leaveCall() {
-            if (confirm('آیا از خروج از تماس اطمینان دارید؟')) {
-                if (timerInterval) clearInterval(timerInterval);
-                if (localStream) {
-                    localStream.getTracks().forEach(track => track.stop());
-                    localStream = null;
-                }
-                document.getElementById('mainVideoFrame').src = '';
-                document.getElementById('callContainer').classList.remove('active');
-                document.getElementById('callHeader').classList.remove('active');
-                document.getElementById('sideMenu').classList.remove('active');
-                document.getElementById('loginScreen').style.display = 'flex';
-                document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
-                document.getElementById('successMessage').style.display = 'none';
-                document.getElementById('actionSelection').style.display = 'block';
-                document.querySelectorAll('.form-input').forEach(input => input.value = '');
-                callInfo = {};
-                userInfo = {};
-                showToast('شما از تماس خارج شدید', 'success');
-            }
-        }
-
-        function showLoading(show) {
-            const overlay = document.getElementById('loadingOverlay');
-            if (show) overlay.classList.add('active');
-            else overlay.classList.remove('active');
-        }
-
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const toastMessage = document.getElementById('toastMessage');
-            toastMessage.textContent = message;
-            toast.style.background = type === 'error' ? 'var(--danger)' : 'var(--success');
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3000);
-        }
-
-        function handleKeyboardShortcuts(e) {
-            if (e.key === 'Escape' && document.getElementById('callContainer').classList.contains('active')) {
-                leaveCall();
-            }
-        }
-
-        function handleBeforeUnload(e) {
-            if (document.getElementById('callContainer').classList.contains('active')) {
-                e.preventDefault();
-                e.returnValue = 'آیا از خروج از تماس اطمینان دارید؟';
-            }
-        }
-
-        function toggleSideMenu() {
-            document.getElementById('sideMenu').classList.toggle('active');
-        }
-
-        function updateSideMenu() {
-            document.getElementById('menuRoomId').textContent = callInfo.roomId || '';
-            document.getElementById('menuRoomPassword').textContent = callInfo.password || '';
-            document.getElementById('menuRoomLink').textContent = `${SERVER_URL}/?room=${callInfo.roomId}${callInfo.password ? `&p=${callInfo.password}` : ''}`;
-            document.getElementById('menuPasswordSection').style.display = callInfo.password ? 'flex' : 'none';
-        }
-
-        function startCallTimer() {
-            callStartTime = Date.now();
-            timerInterval = setInterval(() => {
-                const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
-                const hours = Math.floor(elapsed / 3600);
-                const minutes = Math.floor((elapsed % 3600) / 60);
-                const seconds = elapsed % 60;
-                document.getElementById('callTimer').textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-            }, 1000);
-        }
-    </script>
+    <footer>RemoteVM · راهنمای تماس تصویری</footer>
+  </div>
+</body>
+</html>
