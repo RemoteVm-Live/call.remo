@@ -187,7 +187,7 @@
 
         window.addEventListener('message', handleCallFrameMessage);
 
-        document.addEventListener('DOMContentLoaded', () => {        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', () => {
             resetUI();
             loadStoredData();
             initializeEventListeners();
