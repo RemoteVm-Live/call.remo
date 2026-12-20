@@ -38,19 +38,19 @@ test('all generated guest links omit proxy and host privilege', () => {
     const createStart = source.indexOf('async function createCall()');
     const createEnd = source.indexOf('async function enterCall()', createStart);
     const createBody = source.slice(createStart, createEnd);
-    assert.match(createBody, /const inviteParams = \\[`room=\\$\\{roomId\\}`\\]/);
+    assert.ok(createBody.includes('const inviteParams = [`room=${roomId}`]'));
     assert.doesNotMatch(createBody, /inviteParams\.push\(`host`\)/);
 
     const joinStart = source.indexOf('async function joinCall()');
     const joinEnd = source.indexOf('function restoreLoginAfterCallFailure()', joinStart);
     const joinBody = source.slice(joinStart, joinEnd);
-    assert.match(joinBody, /const linkParams = \\[`room=\\$\\{callInfo\\.roomId\\}`\\]/);
+    assert.ok(joinBody.includes('const linkParams = [`room=${callInfo.roomId}`]'));
     assert.doesNotMatch(joinBody, /linkParams\.push\(`host`\)/);
 
     const copyStart = source.indexOf('function copyRoomLink()');
     const copyEnd = source.indexOf('function startCallTimer()', copyStart);
     const copyBody = source.slice(copyStart, copyEnd);
-    assert.match(copyBody, /const linkParams = \\[`room=\\$\\{callInfo\\.roomId\\}`\\]/);
+    assert.ok(copyBody.includes('const linkParams = [`room=${callInfo.roomId}`]'));
     assert.doesNotMatch(copyBody, /linkParams\.push\(`host`\)/);
 });
 
