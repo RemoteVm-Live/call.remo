@@ -733,7 +733,7 @@
 
         function copyRoomLink() {
             try {
-                const linkParams = [`room=${callInfo.roomId}`];
+                const linkParams = [`proxy`, `room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
                 const roomLink = buildCallUrl(linkParams);
