@@ -83,7 +83,7 @@ test('call frame attempts invalidate stale callbacks and clear their timeout', (
 
 
 test('host preload state is cleared when a call iframe is reset', () => {
-    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\\s\\S]*?\\n        \}/);
+    const helper = source.match(/function resetHostFramePreloadState\(\) \{[\s\S]*?\\n        \}/);
     assert.ok(helper, 'host preload reset helper must exist');
 
     const cleared = [];
@@ -136,6 +136,6 @@ test('leaving a call keeps saved room and user records available for reuse', () 
     assert.match(leaveBody, /callInfo = \{\}/);
     assert.match(leaveBody, /userInfo = \{\}/);
     assert.doesNotMatch(leaveBody, /localStorage\.removeItem/);
-    assert.match(source, /function populatePreviousRooms\(\)[\\s\\S]*?roomIdInput\.value = room\.roomId/);
-    assert.match(source, /function selectAction\(action\)[\\s\\S]*?generateRoomId\(\)/);
+    assert.match(source, /function populatePreviousRooms\(\)[\s\S]*?roomIdInput\.value = room\.roomId/);
+    assert.match(source, /function selectAction\(action\)[\s\S]*?generateRoomId\(\)/);
 });
