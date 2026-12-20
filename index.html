@@ -188,7 +188,11 @@
                             </div>
                         </div>
                         <p style="text-align: center; color: white;">این اطلاعات را با طرف مقابل به اشتراک بگذارید</p>
-                        <button class="btn btn-success" onclick="enterCall()">
+                        <div id="hostPreloadStatus" class="host-preload-status is-loading" role="status" aria-live="polite">
+                            <span class="host-preload-spinner" aria-hidden="true"></span>
+                            <span>در حال اتصال به سرور RemoteVM و بارگذاری محیط تماس…</span>
+                        </div>
+                        <button type="button" class="btn btn-success" id="enterCallBtn" onclick="enterCall()" disabled aria-disabled="true">
                             <i class="fas fa-sign-in-alt"></i> ورود به تماس
                         </button>
                     </div>
