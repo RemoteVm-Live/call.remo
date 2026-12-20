@@ -1,6 +1,6 @@
         'use strict';
 
-        const SERVER_URL = 'https://server.remotevm.ir';
+        const SERVER_URL = 'https://server.online-exam.ir';
 
         const SIGNALING_URL = 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws';
         let callInfo = {};
