@@ -21,8 +21,11 @@
             url.searchParams.set('wss', SIGNALING_URL);
             params.forEach(param => {
                 const separator = param.indexOf('=');
-                if (separator === -1) url.searchParams.set(param, '');
-                else url.searchParams.set(param.slice(0, separator), param.slice(separator + 1));
+                const key = separator === -1 ? param : param.slice(0, separator);
+                // The signaling relay is configured through wss; never emit the legacy proxy parameter.
+                if (key.toLowerCase() === 'proxy') return;
+                if (separator === -1) url.searchParams.set(key, '');
+                else url.searchParams.set(key, param.slice(separator + 1));
             });
             return url.toString();
         }
@@ -483,7 +486,7 @@
                 successMessage.style.display = 'block';
                 showToast('اطلاعات دعوت آماده شد؛ در حال بارگذاری محیط تماس...', 'success');
 
-                const hostParams = [`proxy`, `room=${roomId}`, `host`];
+                const hostParams = [`room=${roomId}`, `host`];
                 if (password) hostParams.push(`p=${password}`);
                 if (miniPreview) hostParams.push(`minipreview`);
                 preloadHostCallFrame(buildCallUrl(hostParams));
