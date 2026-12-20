@@ -11,6 +11,9 @@
         let iframeLoadTimeout = null;
         let callAttemptId = 0;
         let callRequestInProgress = false;
+        let hostFramePreloadState = 'idle';
+        let hostFramePreloadUrl = '';
+        let hostFramePreloadTimeout = null;
         const MAX_ROOMS = 10;
 
         function buildCallUrl(params) {
@@ -343,6 +346,77 @@
             }
         }
 
+        function preloadHostCallFrame(callUrl) {
+            const iframe = document.getElementById('mainVideoFrame');
+            const status = document.getElementById('hostPreloadStatus');
+            const enterButton = document.getElementById('enterCallBtn');
+            if (!iframe || !status || !enterButton) {
+                console.error('Host preload elements are missing');
+                showToast('امکان آماده‌سازی محیط تماس وجود ندارد. صفحه را رفرش کنید.', 'error');
+                return;
+            }
+
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
+            clearIframeLoadTimeout();
+            const attemptId = ++callAttemptId;
+            hostFramePreloadState = 'loading';
+            hostFramePreloadUrl = callUrl;
+            enterButton.disabled = true;
+            enterButton.setAttribute('aria-disabled', 'true');
+            status.className = 'host-preload-status is-loading';
+            status.setAttribute('aria-live', 'polite');
+            status.innerHTML = '<span class="host-preload-spinner" aria-hidden="true"></span><span>در حال اتصال به سرور RemoteVM و بارگذاری محیط تماس…</span>';
+
+            iframe.onload = () => {
+                if (attemptId !== callAttemptId || !iframe.isConnected) return;
+                if (hostFramePreloadTimeout !== null) {
+                    window.clearTimeout(hostFramePreloadTimeout);
+                    hostFramePreloadTimeout = null;
+                }
+                hostFramePreloadState = 'ready';
+                enterButton.disabled = false;
+                enterButton.setAttribute('aria-disabled', 'false');
+                status.className = 'host-preload-status is-ready';
+                status.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
+            };
+
+            iframe.onerror = () => {
+                if (attemptId !== callAttemptId || !iframe.isConnected) return;
+                failHostFramePreload(attemptId);
+            };
+
+            hostFramePreloadTimeout = window.setTimeout(() => {
+                if (attemptId !== callAttemptId) return;
+                failHostFramePreload(attemptId);
+            }, 30000);
+
+            iframe.src = callUrl;
+        }
+
+        function failHostFramePreload(attemptId) {
+            if (attemptId !== callAttemptId) return;
+            if (hostFramePreloadTimeout !== null) {
+                window.clearTimeout(hostFramePreloadTimeout);
+                hostFramePreloadTimeout = null;
+            }
+            callAttemptId += 1;
+            hostFramePreloadState = 'failed';
+            const status = document.getElementById('hostPreloadStatus');
+            const enterButton = document.getElementById('enterCallBtn');
+            if (enterButton) {
+                enterButton.disabled = true;
+                enterButton.setAttribute('aria-disabled', 'true');
+            }
+            if (status) {
+                status.className = 'host-preload-status is-error';
+                status.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
+            }
+            showToast('بارگذاری محیط تماس از سرور RemoteVM ناموفق بود.', 'error');
+        }
+
         async function createCall() {
             try {
                 const userNameInput = document.getElementById('userName');
@@ -407,7 +481,12 @@
                 roomLinkDisplay.textContent = link;
                 passwordDisplaySection.style.display = password ? 'flex' : 'none';
                 successMessage.style.display = 'block';
-                showToast('اطلاعات دعوت آماده شد؛ ایجاد و اعتبارسنجی اتاق در سرویس تماس انجام می‌شود.', 'success');
+                showToast('اطلاعات دعوت آماده شد؛ در حال بارگذاری محیط تماس...', 'success');
+
+                const hostParams = [`proxy`, `room=${roomId}`, `host`];
+                if (password) hostParams.push(`p=${password}`);
+                if (miniPreview) hostParams.push(`minipreview`);
+                preloadHostCallFrame(buildCallUrl(hostParams));
             } catch (error) {
                 console.error('Error in createCall:', error);
                 showToast('خطا در ایجاد تماس. لطفاً دوباره تلاش کنید.', 'error');
@@ -415,24 +494,14 @@
         }
 
         async function enterCall() {
-            if (callRequestInProgress) return;
+            if (callRequestInProgress || hostFramePreloadState !== 'ready') return;
             callRequestInProgress = true;
-            const loadingOverlay = document.getElementById('loadingOverlay');
-            if (!loadingOverlay) {
-                callRequestInProgress = false;
-                console.error('Loading overlay not found');
-                return;
-            }
-            loadingOverlay.classList.add('active');
 
             try {
                 if (!callInfo.roomId || !userInfo.name) {
                     throw new Error('Missing call or user information');
                 }
 
-                // Do not request camera/microphone access in the parent page.
-                // Load the room first so the embedded call service can present its
-                // own permission prompt and device-selection experience.
                 const loginScreen = document.getElementById('loginScreen');
                 const callContainer = document.getElementById('callContainer');
                 const callInfoElement = document.getElementById('callInfo');
@@ -441,9 +510,18 @@
                 const callNameDisplay = document.getElementById('callNameDisplay');
                 const userNameDisplay = document.getElementById('userNameDisplay');
                 const userInfoDisplay = document.getElementById('userInfoDisplay');
+                const iframe = document.getElementById('mainVideoFrame');
 
-                if (!loginScreen || !callContainer || !callInfoElement || !leaveCallBtn || !copyRoomLinkBtn || !callNameDisplay || !userNameDisplay || !userInfoDisplay) {
-                    throw new Error('Required DOM elements not found');
+                if (!loginScreen || !callContainer || !callInfoElement || !leaveCallBtn || !copyRoomLinkBtn || !callNameDisplay || !userNameDisplay || !userInfoDisplay || !iframe || !iframe.src) {
+                    throw new Error('Preloaded call frame or required DOM elements are missing');
+                }
+
+                // Reuse the already loaded iframe. Media permissions remain managed by the call service.
+                iframe.onload = null;
+                iframe.onerror = null;
+                if (hostFramePreloadTimeout !== null) {
+                    window.clearTimeout(hostFramePreloadTimeout);
+                    hostFramePreloadTimeout = null;
                 }
 
                 loginScreen.style.display = 'none';
@@ -457,21 +535,13 @@
                 userInfoDisplay.textContent = userInfo.name;
                 updateSideMenu();
 
-                resetVideoFrame();
-                const linkParams = [`proxy`, `room=${callInfo.roomId}`, `host`];
-                if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
-                if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const callUrl = buildCallUrl(linkParams);
-                const iframe = document.getElementById('mainVideoFrame');
-                if (!iframe) throw new Error('Video iframe not found');
-
-                loadCallFrame(iframe, callUrl, loadingOverlay);
+                callRequestInProgress = false;
+                startCallTimer();
+                showToast('محیط تماس بارگذاری شد. اتصال جلسه و مجوزهای رسانه در سرویس تماس انجام می‌شود.', 'success');
             } catch (error) {
                 console.error('Error in enterCall:', error);
                 callRequestInProgress = false;
-                loadingOverlay.classList.remove('active');
-                showToast('ورود به تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ پس از بررسی مجوزها و اتصال دوباره تلاش کنید.', 'error');
-                restoreLoginAfterCallFailure();
+                showToast('ورود به محیط تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ دوباره تلاش کنید.', 'error');
             }
         }
 
