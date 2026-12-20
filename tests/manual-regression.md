@@ -6,8 +6,8 @@ Run these checks against a non-production deployment before promoting the branch
 
 - [ ] Create a room without a password.
 - [ ] Create a room with a password containing supported alphanumeric characters.
-- [ ] Verify the displayed invitation URL is a guest URL: it contains `proxy`, `room`, and `wss`, but not `host`.
-- [ ] Verify the in-call copy action produces the same guest URL contract, including `proxy` and excluding `host`.
+- [ ] Verify the displayed invitation URL is a guest URL: it contains `room` and `wss`, but neither `proxy` nor `host`.
+- [ ] Verify the in-call copy action produces the same guest URL contract, excluding both `proxy` and `host`.
 - [ ] Verify the host iframe URL still contains `proxy`, `room`, `host`, and `wss`.
 - [ ] Join as a guest with the correct password.
 - [ ] Join with an incorrect password and verify the embedded service reports the error.
@@ -36,9 +36,14 @@ Run these checks against a non-production deployment before promoting the branch
 - [ ] Test camera permission: Allow, Deny, and previously blocked.
 - [ ] Test microphone permission independently.
 - [ ] Test screen sharing if the embedded service exposes it.
-- [ ] Verify the iframe can reach the Hucanna WSS endpoint from the deployed origin.
+- [ ] Verify the iframe can reach the Hucanna WSS endpoint from the deployed origin, both with and without VPN.
+- [ ] Verify `director-connected` is received by the host iframe before the host entry button is enabled.
+- [ ] Verify the guest receives `joining-room` or `director-connected` before the parent loading overlay is dismissed.
+- [ ] Block the WSS endpoint in DevTools and verify the UI reports signaling timeout instead of false success.
+- [ ] Confirm an iframe `load` event alone never marks the room as ready.
 - [ ] Confirm the server actually consumes the decoded `wss` query parameter.
 - [ ] Verify host and guest connect to the same room and exchange two-way audio/video.
+- [ ] With signaling connected but media blocked, verify the UI does not claim that audio/video is connected; test ICE/STUN/TURN independently.
 - [ ] Test relay reconnect after temporary network loss.
 - [ ] Test a browser/device with no camera and a device with camera already in use.
 
