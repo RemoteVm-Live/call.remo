@@ -3,6 +3,7 @@
         const SERVER_URL = 'https://server.remotevm.ir';
 
         const SIGNALING_URL = 'wss://vdo-signaling-relay-v2.hucanna-shop.workers.dev/ws';
+        const SERVER_ORIGIN = new URL(SERVER_URL).origin;
         let callInfo = {};
         let userInfo = {};
         let localStream = null;
@@ -14,6 +15,11 @@
         let hostFramePreloadState = 'idle';
         let hostFramePreloadUrl = '';
         let hostFramePreloadTimeout = null;
+        let hostFrameSignalingTimeout = null;
+        let callConnectionTimeout = null;
+        let activeCallRole = 'idle';
+        let callFrameDocumentLoaded = false;
+        let callFrameRoomReady = false;
         const MAX_ROOMS = 10;
 
         function buildCallUrl(params) {
@@ -52,35 +58,128 @@
             }
         }
 
+        function clearConnectionTimeouts() {
+            if (callConnectionTimeout !== null) {
+                window.clearTimeout(callConnectionTimeout);
+                callConnectionTimeout = null;
+            }
+            if (hostFrameSignalingTimeout !== null) {
+                window.clearTimeout(hostFrameSignalingTimeout);
+                hostFrameSignalingTimeout = null;
+            }
+        }
+
+        function setLoadingMessage(message) {
+            const loadingText = document.getElementById('loadingText');
+            if (loadingText) loadingText.textContent = message;
+        }
+
+        function setHostPreloadStatus(state, message) {
+            const status = document.getElementById('hostPreloadStatus');
+            if (!status) return;
+            status.className = 'host-preload-status ' + state;
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            status.textContent = message;
+        }
+
+        function markHostFrameReady() {
+            if (activeCallRole !== 'host-preload' || hostFramePreloadState !== 'loading') return;
+            if (hostFrameSignalingTimeout !== null) {
+                window.clearTimeout(hostFrameSignalingTimeout);
+                hostFrameSignalingTimeout = null;
+            }
+            hostFramePreloadState = 'ready';
+            callFrameRoomReady = true;
+            const enterButton = document.getElementById('enterCallBtn');
+            if (enterButton) {
+                enterButton.disabled = false;
+                enterButton.setAttribute('aria-disabled', 'false');
+            }
+            setHostPreloadStatus('is-ready', 'اتصال میزبان به اتاق تأیید شد؛ اکنون می‌توانید وارد تماس شوید.');
+        }
+
+        function completeGuestRoomJoin(message) {
+            if (activeCallRole !== 'guest' || !callRequestInProgress || callFrameRoomReady) return;
+            callFrameRoomReady = true;
+            if (callConnectionTimeout !== null) {
+                window.clearTimeout(callConnectionTimeout);
+                callConnectionTimeout = null;
+            }
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            if (loadingOverlay) loadingOverlay.classList.remove('active');
+            callRequestInProgress = false;
+            setLoadingMessage(message);
+            startCallTimer();
+            showToast(message, 'success');
+        }
+
+        function handleCallFrameMessage(event) {
+            const iframe = document.getElementById('mainVideoFrame');
+            if (!iframe || event.origin !== SERVER_ORIGIN || event.source !== iframe.contentWindow) return;
+            const data = event.data;
+            if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.action !== 'string') return;
+
+            switch (data.action) {
+                case 'joining-room':
+                    if (activeCallRole === 'guest') {
+                        setLoadingMessage('درخواست ورود به اتاق ارسال شد؛ در انتظار میزبان و آماده‌سازی رسانه…');
+                        completeGuestRoomJoin('درخواست ورود به اتاق ثبت شد؛ در انتظار میزبان و آماده‌سازی رسانه هستید.');
+                    }
+                    break;
+                case 'director-connected':
+                    if (activeCallRole === 'host-preload') {
+                        markHostFrameReady();
+                    } else if (activeCallRole === 'guest') {
+                        completeGuestRoomJoin('اتصال میزبان به اتاق تأیید شد؛ آماده‌سازی رسانه در سرویس تماس ادامه دارد.');
+                    }
+                    break;
+                case 'guest-connected':
+                    if (activeCallRole === 'host-active' && data.streamID) {
+                        showToast('یک شرکت‌کننده به اتاق پیوست.', 'success');
+                    }
+                    break;
+                default:
+                    break;
+            }
+        }
+
         function loadCallFrame(iframe, callUrl, loadingOverlay) {
             clearIframeLoadTimeout();
+            clearConnectionTimeouts();
             const attemptId = ++callAttemptId;
-            let settled = false;
+            let documentLoaded = false;
+            activeCallRole = 'guest';
+            callFrameDocumentLoaded = false;
+            callFrameRoomReady = false;
+
             iframe.onload = () => {
-                if (settled || attemptId !== callAttemptId || !iframe.isConnected) return;
-                settled = true;
+                if (documentLoaded || attemptId !== callAttemptId || !iframe.isConnected) return;
+                documentLoaded = true;
+                callFrameDocumentLoaded = true;
                 clearIframeLoadTimeout();
-                callRequestInProgress = false;
-                loadingOverlay.classList.remove('active');
-                startCallTimer();
-                showToast('محیط تماس بارگذاری شد. اتصال جلسه و مجوزهای رسانه در سرویس تماس انجام می‌شود.', 'success');
+                setLoadingMessage('صفحه تماس بارگذاری شد؛ در حال برقراری ارتباط با اتاق از طریق سرور سیگنالینگ…');
+                callConnectionTimeout = window.setTimeout(() => {
+                    if (attemptId !== callAttemptId || callFrameRoomReady) return;
+                    handleCallLoadFailure('صفحه تماس بارگذاری شد، اما پاسخ ورود به اتاق دریافت نشد. دسترسی شبکه به سرور تماس و نشانی WSS را بررسی کنید و دوباره تلاش کنید.', loadingOverlay);
+                }, 35000);
             };
+
             iframe.onerror = () => {
-                if (settled || attemptId !== callAttemptId) return;
-                settled = true;
-                clearIframeLoadTimeout();
+                if (attemptId !== callAttemptId) return;
                 handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
             };
+
             iframeLoadTimeout = window.setTimeout(() => {
-                if (settled || attemptId !== callAttemptId) return;
-                settled = true;
-                clearIframeLoadTimeout();
-                handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. اتصال اینترنت و سرور را بررسی و دوباره تلاش کنید.', loadingOverlay);
-            }, 30000);
+                if (attemptId !== callAttemptId || documentLoaded) return;
+                handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. دسترسی به سرور RemoteVM را بررسی کنید و دوباره تلاش کنید.', loadingOverlay);
+            }, 45000);
             iframe.src = callUrl;
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('message', handleCallFrameMessage);
+
+        document.addEventListener('DOMContentLoaded', () => {        document.addEventListener('DOMContentLoaded', () => {
             resetUI();
             loadStoredData();
             initializeEventListeners();
@@ -351,73 +450,72 @@
 
         function preloadHostCallFrame(callUrl) {
             const iframe = document.getElementById('mainVideoFrame');
-            const status = document.getElementById('hostPreloadStatus');
             const enterButton = document.getElementById('enterCallBtn');
-            if (!iframe || !status || !enterButton) {
+            if (!iframe || !enterButton || !document.getElementById('hostPreloadStatus')) {
                 console.error('Host preload elements are missing');
                 showToast('امکان آماده‌سازی محیط تماس وجود ندارد. صفحه را رفرش کنید.', 'error');
                 return;
             }
 
-            if (hostFramePreloadTimeout !== null) {
-                window.clearTimeout(hostFramePreloadTimeout);
-                hostFramePreloadTimeout = null;
-            }
+            clearConnectionTimeouts();
             clearIframeLoadTimeout();
             const attemptId = ++callAttemptId;
+            let documentLoaded = false;
+            activeCallRole = 'host-preload';
+            callFrameDocumentLoaded = false;
+            callFrameRoomReady = false;
             hostFramePreloadState = 'loading';
             hostFramePreloadUrl = callUrl;
             enterButton.disabled = true;
             enterButton.setAttribute('aria-disabled', 'true');
-            status.className = 'host-preload-status is-loading';
-            status.setAttribute('aria-live', 'polite');
-            status.innerHTML = '<span class="host-preload-spinner" aria-hidden="true"></span><span>در حال اتصال به سرور RemoteVM و بارگذاری محیط تماس…</span>';
+            setHostPreloadStatus('is-loading', 'در حال بارگذاری محیط تماس و اتصال به سرور…');
 
             iframe.onload = () => {
-                if (attemptId !== callAttemptId || !iframe.isConnected) return;
+                if (documentLoaded || attemptId !== callAttemptId || !iframe.isConnected) return;
+                documentLoaded = true;
+                callFrameDocumentLoaded = true;
                 if (hostFramePreloadTimeout !== null) {
                     window.clearTimeout(hostFramePreloadTimeout);
                     hostFramePreloadTimeout = null;
                 }
-                hostFramePreloadState = 'ready';
-                enterButton.disabled = false;
-                enterButton.setAttribute('aria-disabled', 'false');
-                status.className = 'host-preload-status is-ready';
-                status.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
+                setHostPreloadStatus('is-loading', 'صفحه تماس بارگذاری شد؛ در حال تأیید اتصال میزبان به اتاق…');
+                hostFrameSignalingTimeout = window.setTimeout(() => {
+                    if (attemptId !== callAttemptId || hostFramePreloadState !== 'loading') return;
+                    failHostFramePreload(attemptId, 'صفحه تماس بارگذاری شد، اما اتصال میزبان به اتاق تأیید نشد. دسترسی شبکه به سرور سیگنالینگ WSS را بررسی کنید.');
+                }, 35000);
             };
 
             iframe.onerror = () => {
                 if (attemptId !== callAttemptId || !iframe.isConnected) return;
-                failHostFramePreload(attemptId);
+                failHostFramePreload(attemptId, 'بارگذاری صفحه تماس ناموفق بود. دسترسی به سرور RemoteVM را بررسی کنید.');
             };
 
             hostFramePreloadTimeout = window.setTimeout(() => {
-                if (attemptId !== callAttemptId) return;
-                failHostFramePreload(attemptId);
-            }, 30000);
+                if (attemptId !== callAttemptId || documentLoaded) return;
+                failHostFramePreload(attemptId, 'بارگذاری iframe بیش از حد طول کشید. اتصال به server.remotevm.ir را بررسی کنید.');
+            }, 45000);
 
             iframe.src = callUrl;
         }
 
-        function failHostFramePreload(attemptId) {
+        function failHostFramePreload(attemptId, message) {
             if (attemptId !== callAttemptId) return;
+            clearConnectionTimeouts();
             if (hostFramePreloadTimeout !== null) {
                 window.clearTimeout(hostFramePreloadTimeout);
                 hostFramePreloadTimeout = null;
             }
             callAttemptId += 1;
+            activeCallRole = 'failed';
             hostFramePreloadState = 'failed';
-            const status = document.getElementById('hostPreloadStatus');
+            callFrameRoomReady = false;
             const enterButton = document.getElementById('enterCallBtn');
             if (enterButton) {
                 enterButton.disabled = true;
                 enterButton.setAttribute('aria-disabled', 'true');
             }
-            if (status) {
-                status.className = 'host-preload-status is-error';
-                status.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
-            }
-            showToast('بارگذاری محیط تماس از سرور RemoteVM ناموفق بود.', 'error');
+            setHostPreloadStatus('is-error', message || 'اتصال به اتاق ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.');
+            showToast(message || 'اتصال به اتاق ناموفق بود.', 'error');
         }
 
         async function createCall() {
@@ -522,6 +620,8 @@
                 // Reuse the already loaded iframe. Media permissions remain managed by the call service.
                 iframe.onload = null;
                 iframe.onerror = null;
+                activeCallRole = 'host-active';
+                clearConnectionTimeouts();
                 if (hostFramePreloadTimeout !== null) {
                     window.clearTimeout(hostFramePreloadTimeout);
                     hostFramePreloadTimeout = null;
@@ -649,6 +749,10 @@
         function restoreLoginAfterCallFailure() {
             callRequestInProgress = false;
             clearIframeLoadTimeout();
+            clearConnectionTimeouts();
+            activeCallRole = 'idle';
+            callFrameDocumentLoaded = false;
+            callFrameRoomReady = false;
             const loadingOverlay = document.getElementById('loadingOverlay');
             const loginScreen = document.getElementById('loginScreen');
             const callContainer = document.getElementById('callContainer');
@@ -686,6 +790,11 @@
         function resetVideoFrame() {
             try {
                 clearIframeLoadTimeout();
+                clearConnectionTimeouts();
+                activeCallRole = 'idle';
+                callFrameDocumentLoaded = false;
+                callFrameRoomReady = false;
+                hostFramePreloadState = 'idle';
                 callAttemptId += 1;
                 const videoContainer = document.getElementById('videoContainer');
                 if (!videoContainer) {
@@ -702,7 +811,8 @@
                 newIframe.className = 'video-iframe';
                 newIframe.title = 'محیط تماس تصویری RemoteVM';
                 newIframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-                newIframe.setAttribute('allow', 'camera; microphone; display-capture; fullscreen');
+                newIframe.setAttribute('allow', 'camera *; microphone *; display-capture *; fullscreen *; autoplay;');
+                newIframe.setAttribute('loading', 'eager');
                 newIframe.setAttribute('allowfullscreen', '');
                 videoContainer.appendChild(newIframe);
             } catch (error) {
