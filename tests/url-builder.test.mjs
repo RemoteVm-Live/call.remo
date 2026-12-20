@@ -4,11 +4,15 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const source = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
-const helper = source.match(/const SERVER_URL = '[^']+';\s*const SIGNALING_URL = '[^']+';\s*function buildCallUrl\(params\) \{[\s\S]*?\n        \}/);
+const helper = source.match(/function buildCallUrl\\(params\\) \\{[\\s\\S]*?\\n        \\}/);
+const serverUrl = source.match(/const SERVER_URL = '([^']+)'/);
+const signalingUrl = source.match(/const SIGNALING_URL = '([^']+)'/);
 
-assert.ok(helper, 'buildCallUrl and its constants must exist in the application source');
-const buildCallUrl = vm.runInNewContext(`${helper[0]}\nbuildCallUrl;`, { URL });
-
+assert.ok(helper && serverUrl && signalingUrl, 'URL builder and its constants must exist in the application source');
+const buildCallUrl = vm.runInNewContext(
+    `const SERVER_URL = ${JSON.stringify(serverUrl[1])}; const SIGNALING_URL = ${JSON.stringify(signalingUrl[1])}; ${helper[0]}\\nbuildCallUrl;`,
+    { URL }
+);
 test('encodes WSS and room parameters using URLSearchParams', () => {
     const result = new URL(buildCallUrl(['room=room-123', 'p=a&b', 'minipreview']));
     assert.equal(result.origin, 'https://server.remotevm.ir');
