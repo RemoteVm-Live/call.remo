@@ -1159,16 +1159,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
             }
         }
 
-        async function checkServerAvailability() {
-            try {
-                const response = await fetch(SERVER_URL, { method: 'HEAD', mode: 'cors' });
-                return response.ok;
-            } catch (error) {
-                console.error('Server availability check failed:', error);
-                return false;
-            }
-        }
-
         function resetUI() {
             try {
                 const callHeader = document.getElementById('callHeader');
@@ -1546,7 +1536,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
                 const callUrl = `${SERVER_URL}/?${linkParams.join('&')}`;
                 const iframe = document.getElementById('mainVideoFrame');
                 if (!iframe) throw new Error('Video iframe not found');
-                iframe.src = callUrl;
 
                 let iframeSettled = false;
                 const iframeTimeout = window.setTimeout(() => {
@@ -1569,6 +1558,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     window.clearTimeout(iframeTimeout);
                     handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
                 };
+                iframe.src = callUrl;
             } catch (error) {
                 console.error('Error in enterCall:', error);
                 loadingOverlay.classList.remove('active');
@@ -1666,7 +1656,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
                 const callUrl = `${SERVER_URL}/?${linkParams.join('&')}`;
                 const iframe = document.getElementById('mainVideoFrame');
                 if (!iframe) throw new Error('Video iframe not found');
-                iframe.src = callUrl;
 
                 let iframeSettled = false;
                 const iframeTimeout = window.setTimeout(() => {
@@ -1689,6 +1678,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
                     window.clearTimeout(iframeTimeout);
                     handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
                 };
+                iframe.src = callUrl;
             } catch (error) {
                 console.error('Error in joinCall:', error);
                 loadingOverlay.classList.remove('active');
