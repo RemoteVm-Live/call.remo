@@ -6,9 +6,10 @@ import { JSDOM } from 'jsdom';
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../assets/js/call-app.js', import.meta.url), 'utf8');
 
-function harness() {
+async function harness() {
   const dom = new JSDOM(html, { url: 'https://call.remotevm.ir/', runScripts: 'outside-only' });
   const w = dom.window;
+  await new Promise(resolve => w.document.addEventListener('DOMContentLoaded', resolve, { once: true }));
   let id = 0;
   w.confirm = () => true;
   w.setInterval = () => ++id;
@@ -31,7 +32,7 @@ async function exitCall(w) {
 }
 
 test('host room can be entered, exited, restored from history and re-entered without refresh', async () => {
-  const { dom, w, d } = harness();
+  const { dom, w, d } = await harness();
   d.getElementById('userName').value = 'HostUser';
   d.getElementById('roomId').value = 'hostroom123';
   d.getElementById('roomPassword').value = 'secret1';
@@ -73,7 +74,7 @@ test('guest room can be joined, exited, restored from history and rejoined witho
 });
 
 test('saved host and guest URLs are reconstructed from canonical fields', () => {
-  const { dom, w } = harness();
+  const { dom, w } = await harness();
   w.localStorage.setItem('savedRooms', JSON.stringify({ version: 2, rooms: [{
     roomId: 'canonical123', name: 'Tester', password: 'pw1234', miniPreview: true, role: 'host',
     hostLink: 'https://server.online-exam.ir/?room=wrong',
