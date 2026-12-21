@@ -28,7 +28,11 @@ Run these checks against a non-production deployment before promoting the branch
 - [ ] Simulate a slow iframe load; timeout should restore the form and show one error.
 - [ ] Leave or retry while loading; the previous timeout must not fire afterward.
 - [ ] Trigger iframe load and verify the loading overlay clears, but the UI does not claim that WebRTC/media is connected.
-- [ ] Leave after load; timer stops and iframe is reset.
+- [ ] Leave after load; verify the parent sends `{ close: true }` to the exact embedded server origin before iframe reset, and the timer stops.
+- [ ] After leaving, verify both host and guest saved-room lists are immediately visible on the home screen without refreshing.
+- [ ] Select a saved host room from the home screen; verify the create form, password, guest invitation, and host preload state are restored.
+- [ ] Select a saved guest room from the home screen; verify the join form restores name, room ID, password, and preview preference.
+- [ ] Repeat exit and re-entry several times; verify a fresh iframe context is created each time and the same saved room remains selectable.
 - [ ] Create a call, enter it, leave, then create a second call with a newly generated room ID; the second host iframe must preload and enter normally.
 - [ ] Leave a call, select its saved room from the previous-room list, and create it again; the saved room ID must be reused without stale iframe state.
 - [ ] Repeat the previous-room flow twice in the same page session; each entry must use a fresh iframe context while keeping the selected room ID.
