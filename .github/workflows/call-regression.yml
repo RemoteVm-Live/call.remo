@@ -25,5 +25,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Run URL and call lifecycle regression tests
-        run: node --test tests/url-builder.test.mjs
+      - name: Install DOM test dependency
+        run: npm install --no-save --no-package-lock jsdom@26.1.0
+      - name: Run URL, DOM, and call lifecycle regression tests
+        run: node --test tests/*.test.mjs
