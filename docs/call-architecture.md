@@ -27,11 +27,11 @@ The browser stores a versioned \`savedRooms\` record (schema version 2) containi
 
 History identity is the combination of role and room ID, so the same room can have separate host and guest entries. Host history is shown in the create/reuse list; guest history is shown in the join list. Legacy \`previousRooms\` entries are migrated as role-ambiguous records and remain selectable in both lists. Legacy entries cannot recover passwords that were never persisted.
 
-Links are reconstructed from the room parameters and validated against the configured server origin. The guest URL is the invitation/copy link; the host URL is used only to preload the host session. Records are deduplicated by role plus room ID, ordered by last use, and capped at the configured history limit.
+Stored URL strings are not trusted; links are always rebuilt from canonical room fields using the configured server origin. The guest URL is the invitation/copy link; the host URL is used only to preload the host session. Records are deduplicated by role plus room ID, ordered by last use, and capped at the configured history limit.
 
 ## Parent/iframe integration contract — pending server support
 
-The parent currently treats iframe load as page readiness only. To expose trustworthy connection state, the embedded service should send a structured message to the parent, for example:
+The parent preserves the user-name span during call entry so repeated host and guest sessions do not invalidate required DOM references. Preload cancellation and failed guest loads send a best-effort hangup before iframe teardown. The parent currently treats iframe load as page readiness only. To expose trustworthy connection state, the embedded service should send a structured message to the parent, for example:
 
 ```js
 window.parent.postMessage({
@@ -60,7 +60,7 @@ This protocol is documentation only; it is not implemented by the remote signali
 ## Security and browser constraints
 
 - User-controlled display names are rendered as text, never HTML.
-- Room IDs use Web Crypto randomness.
+- Room IDs use Web Crypto randomness and are constrained to 6–64 alphanumeric characters across both create and join forms.
 - Room passwords are persisted in localStorage by explicit product decision; they are plaintext and exposed to same-origin JavaScript.
 - Iframe title and referrer policy are explicit.
 - Camera, microphone, and screen capture permissions remain delegated to the embedded service; browser and server Permissions Policy headers still need production verification.
