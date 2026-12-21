@@ -437,7 +437,7 @@
                 enterButton.disabled = false;
                 enterButton.setAttribute('aria-disabled', 'false');
                 status.className = 'host-preload-status is-ready';
-                status.innerHTML = '<i class="fas fa-check-circle" aria-hidden="true"></i><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
+                status.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-check-circle"></use></svg><span>محیط تماس بارگذاری شد؛ اکنون می‌توانید وارد شوید.</span>';
             };
 
             iframe.onerror = () => {
@@ -472,7 +472,7 @@
             }
             if (status) {
                 status.className = 'host-preload-status is-error';
-                status.innerHTML = '<i class="fas fa-exclamation-circle" aria-hidden="true"></i><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
+                status.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-alert-circle"></use></svg><span>بارگذاری محیط تماس ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره «ایجاد و ورود» را بزنید.</span>';
             }
             showToast('بارگذاری محیط تماس از سرور RemoteVM ناموفق بود.', 'error');
         }
