@@ -35,7 +35,7 @@ test('both participants use the same room URL without host or director role para
     assert.equal(create.toString(), join.toString());
 });
 
-test('URL builder strips proxy and wss even when a caller supplies them', () => {
+test('URL builder strips proxy, signaling, and privileged-role flags', () => {
     const result = new URL(buildCallUrl(['proxy', 'proxy=', 'wss=wss%3A%2F%2Fexample.test%2Fws', 'room=proxy-free-room', 'host']));
     assert.equal(result.searchParams.has('proxy'), false);
     assert.equal(result.searchParams.has('wss'), false);
