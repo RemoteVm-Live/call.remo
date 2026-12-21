@@ -171,3 +171,74 @@ button,a{-webkit-tap-highlight-color:transparent}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Home action selector: ambient live-signal artwork */
+#actionSelection{
+    position:relative;
+    isolation:isolate;
+    overflow:hidden;
+    border:1px solid var(--rv-line);
+    border-radius:20px;
+    background:linear-gradient(145deg,rgba(8,24,35,.52),rgba(8,17,29,.24));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+.call-hero-art{
+    position:absolute;
+    z-index:0;
+    inset:-24% -7%;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    pointer-events:none;
+    opacity:.78;
+}
+.call-hero-art::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:
+        linear-gradient(90deg,rgba(7,16,26,.72),rgba(7,16,26,.18) 48%,rgba(7,16,26,.66)),
+        linear-gradient(0deg,rgba(7,16,26,.28),transparent 45%,rgba(7,16,26,.3));
+}
+.call-hero-svg{display:block;width:min(100%,660px);height:100%;min-height:300px;overflow:visible}
+.call-hero-grid path{fill:none;stroke:#75dce7;stroke-width:1;stroke-opacity:.055}
+.call-hero-orbit{fill:none;stroke:#7cdde8;stroke-width:1.15;stroke-opacity:.3;transform-box:fill-box;transform-origin:center}
+.call-hero-orbit.orbit-two{stroke:#a99aff;stroke-opacity:.26;stroke-dasharray:5 9}
+.call-hero-orbit.orbit-three{stroke:#70e8df;stroke-opacity:.2}
+.call-hero-core{fill:url(#callHeroCore);stroke:#80f0e6;stroke-opacity:.3;stroke-width:1}
+.call-hero-ring{fill:none;stroke:#74f1e2;stroke-width:1.2;opacity:.35;transform-box:fill-box;transform-origin:center}
+.call-hero-ring.ring-two{stroke:#a99aff;opacity:.23}
+.call-hero-beam{fill:none;stroke-width:2;opacity:.72}
+.call-hero-wave{fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.call-hero-nodes circle{fill:#102b39;stroke:#75eee4;stroke-width:1.5;filter:drop-shadow(0 0 6px rgba(80,228,239,.65))}
+.call-hero-nodes circle:nth-child(even){stroke:#b2a5ff;filter:drop-shadow(0 0 6px rgba(169,154,255,.6))}
+.call-hero-center-dot{fill:#c2fff6;filter:drop-shadow(0 0 8px #62f2e6)}
+#actionSelection .action-buttons{position:relative;z-index:1}
+#actionSelection .action-btn{background:rgba(6,17,28,.12);transition:background var(--rv-base),padding var(--rv-base),border-color var(--rv-base)}
+#actionSelection .action-btn:hover,
+#actionSelection .action-btn:focus-visible{background:rgba(48,116,130,.15)}
+#actionSelection .action-btn:focus-visible{outline:2px solid var(--rv-cyan);outline-offset:-3px}
+#actionSelection .action-btn>.icon{background:rgba(9,30,42,.72);box-shadow:0 0 22px rgba(80,228,239,.07)}
+@keyframes callHeroOrbitA{to{transform:rotate(360deg)}}
+@keyframes callHeroOrbitB{to{transform:rotate(-360deg)}}
+@keyframes callHeroPulse{0%,100%{transform:scale(.94);opacity:.2}50%{transform:scale(1.08);opacity:.58}}
+@keyframes callHeroCoreBreath{0%,100%{opacity:.58}50%{opacity:.92}}
+@keyframes callHeroSignal{0%,100%{opacity:.32;transform:translateX(-5px)}50%{opacity:.78;transform:translateX(5px)}}
+.call-hero-orbit.orbit-one{animation:callHeroOrbitA 54s linear infinite}
+.call-hero-orbit.orbit-two{animation:callHeroOrbitB 68s linear infinite}
+.call-hero-orbit.orbit-three{animation:callHeroOrbitA 92s linear infinite}
+.call-hero-ring.ring-one{animation:callHeroPulse 4.8s ease-in-out infinite}
+.call-hero-ring.ring-two{animation:callHeroPulse 6.2s ease-in-out infinite reverse}
+.call-hero-core{animation:callHeroCoreBreath 5.5s ease-in-out infinite}
+.call-hero-wave{animation:callHeroSignal 5s ease-in-out infinite}
+@media(max-width:760px){
+    #actionSelection{border-radius:16px}
+    .call-hero-art{inset:-12% -24%;opacity:.58}
+    .call-hero-svg{width:130%;min-height:290px}
+    .call-hero-art::after{background:linear-gradient(90deg,rgba(7,16,26,.7),rgba(7,16,26,.32),rgba(7,16,26,.7)),linear-gradient(0deg,rgba(7,16,26,.2),transparent,rgba(7,16,26,.2))}
+    #actionSelection .action-btn{background:rgba(6,17,28,.2)}
+}
+@media(prefers-reduced-motion:reduce){
+    .call-hero-orbit,.call-hero-ring,.call-hero-core,.call-hero-wave{animation:none!important}
+}
