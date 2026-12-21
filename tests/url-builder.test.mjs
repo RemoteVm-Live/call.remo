@@ -150,7 +150,7 @@ test('re-enter does not depend on the iframe src string after its load event', (
 });
 
 test('leaving a call keeps saved room and user records available for reuse', () => {
-    const leaveStart = source.indexOf('function leaveCall()');
+    const leaveStart = source.indexOf('async function leaveCall()');
     const leaveEnd = source.indexOf('function showToast()', leaveStart);
     const leaveBody = source.slice(leaveStart, leaveEnd);
     assert.match(leaveBody, /callInfo = \{\}/);
@@ -183,7 +183,7 @@ test('selecting a saved host room restores its values and starts a fresh preload
 });
 
 test('leave and UI reset preserve the saved room store for later selection', () => {
-    const leaveStart = source.indexOf('function leaveCall()');
+    const leaveStart = source.indexOf('async function leaveCall()');
     const leaveEnd = source.indexOf('function showToast()', leaveStart);
     const leaveBody = source.slice(leaveStart, leaveEnd);
     const resetStart = source.indexOf('function resetUI()');
