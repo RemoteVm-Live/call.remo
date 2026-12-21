@@ -242,10 +242,8 @@
 
         function populatePreviousRooms() {
             try {
-                const createContainers = ['previousCreateRooms', 'previousCreateRoomsHome']
-                    .map(id => document.getElementById(id)).filter(Boolean);
-                const joinContainers = ['previousJoinRooms', 'previousJoinRoomsHome']
-                    .map(id => document.getElementById(id)).filter(Boolean);
+                const createContainers = [document.getElementById('previousCreateRooms')].filter(Boolean);
+                const joinContainers = [document.getElementById('previousJoinRooms')].filter(Boolean);
                 if (!createContainers.length && !joinContainers.length) return;
                 [...createContainers, ...joinContainers].forEach(container => { container.textContent = ''; });
                 const rooms = getSavedRooms();
@@ -257,8 +255,6 @@
                     item.tabIndex = 0;
                     const select = () => {
                         const isHost = action === 'host';
-                        const isHomeHistory = container.id.endsWith('Home');
-                        if (isHomeHistory) selectAction(isHost ? 'create' : 'join', true);
                         const nameInput = document.getElementById(isHost ? 'userName' : 'joinUserName');
                         const roomInput = document.getElementById(isHost ? 'roomId' : 'joinRoomId');
                         const passwordInput = document.getElementById(isHost ? 'roomPassword' : 'joinRoomPassword');
@@ -318,12 +314,10 @@
             if (input && toggle) {
                 if (input.type === 'password') {
                     input.type = 'text';
-                    toggle.classList.remove('fa-eye');
-                    toggle.classList.add('fa-eye-slash');
+                    toggle.querySelector('use')?.setAttribute('href', '#icon-eye-slash');
                 } else {
                     input.type = 'password';
-                    toggle.classList.remove('fa-eye-slash');
-                    toggle.classList.add('fa-eye');
+                    toggle.querySelector('use')?.setAttribute('href', '#icon-eye');
                 }
             } else {
                 console.error(`Password input or toggle not found: ${inputId}, ${toggleId}`);
