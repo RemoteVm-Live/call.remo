@@ -11,12 +11,12 @@ Run these checks against a non-production deployment before promoting the branch
 - [ ] Verify the host iframe URL still contains `room` and `host`, but neither `proxy` nor `wss`.
 - [ ] Join as a guest with the correct password.
 - [ ] Join with an incorrect password and verify the embedded service reports the error.
-- [ ] Open room history after a reload; verify the password is blank and must be entered again.
+- [ ] Open room history after a reload; verify the saved password is restored to the matching host or guest form.
 
 ## Storage and input safety
 
-- [ ] Inspect localStorage after creating/joining a password-protected room. No `password` property or password value should exist in `callInfo` or `previousRooms`.
-- [ ] Seed legacy localStorage entries containing password fields, reload, and verify migration removes those fields.
+- [ ] Inspect localStorage after creating/joining a password-protected room. Verify the password and room links are present in the versioned `savedRooms` record and understand that they are plaintext.
+- [ ] Seed legacy localStorage entries containing password fields, reload, and verify migration preserves only validated alphanumeric credentials.
 - [ ] Test malformed JSON and `null` values in the three stored records; the page should recover without a fatal UI error.
 - [ ] Try a display name with HTML-like content through DevTools/localStorage; it must render as text and never execute markup.
 - [ ] Generate multiple room IDs and confirm the expected `call` prefix and alphanumeric format.
