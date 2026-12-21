@@ -37,6 +37,7 @@ test('host room can be entered, exited, restored from history and re-entered wit
   await w.createCall();
   loadFrame(w, d);
   await w.enterCall();
+  assert.equal(d.getElementById('callContainer').classList.contains('active'), true, JSON.stringify(w.debugCall()));
   assert.equal(d.getElementById('userNameDisplay').textContent, 'HostUser');
   await exitCall(w);
   const history = d.querySelector('#previousCreateRoomsHome .previous-room');
