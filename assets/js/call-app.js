@@ -13,6 +13,7 @@
         let hostFramePreloadState = 'idle';
         let hostFramePreloadUrl = '';
         let hostFramePreloadTimeout = null;
+        let leaveCallInProgress = false;
         const MAX_ROOMS = 10;
 
         function buildCallUrl(params) {
@@ -116,6 +117,7 @@
                 actionSelection.style.display = 'block';
                 successMessage.style.display = 'none';
                 formSections.forEach(section => section.classList.remove('active'));
+                populatePreviousRooms();
 
                 // Reset form inputs
                 document.querySelectorAll('.form-input').forEach(input => {
@@ -242,11 +244,12 @@
 
         function populatePreviousRooms() {
             try {
-                const createContainer = document.getElementById('previousCreateRooms');
-                const joinContainer = document.getElementById('previousJoinRooms');
-                if (!createContainer || !joinContainer) return;
-                createContainer.innerHTML = '';
-                joinContainer.innerHTML = '';
+                const createContainers = ['previousCreateRooms', 'previousCreateRoomsHome']
+                    .map(id => document.getElementById(id)).filter(Boolean);
+                const joinContainers = ['previousJoinRooms', 'previousJoinRoomsHome']
+                    .map(id => document.getElementById(id)).filter(Boolean);
+                if (!createContainers.length && !joinContainers.length) return;
+                [...createContainers, ...joinContainers].forEach(container => { container.textContent = ''; });
                 const rooms = getSavedRooms();
                 const renderRoom = (container, room, action) => {
                     const item = document.createElement('div');
@@ -256,6 +259,8 @@
                     item.tabIndex = 0;
                     const select = () => {
                         const isHost = action === 'host';
+                        const isHomeHistory = container.id.endsWith('Home');
+                        if (isHomeHistory) selectAction(isHost ? 'create' : 'join', true);
                         const nameInput = document.getElementById(isHost ? 'userName' : 'joinUserName');
                         const roomInput = document.getElementById(isHost ? 'roomId' : 'joinRoomId');
                         const passwordInput = document.getElementById(isHost ? 'roomPassword' : 'joinRoomPassword');
@@ -267,6 +272,16 @@
                         if (isHost) {
                             callInfo = { roomId: room.roomId, password: room.password || '', miniPreview: Boolean(room.miniPreview), role: 'host', hostLink: room.hostLink, guestLink: room.guestLink };
                             userInfo = { name: room.name };
+                            const roomIdDisplay = document.getElementById('roomIdDisplay');
+                            const roomPassDisplay = document.getElementById('roomPassDisplay');
+                            const roomLinkDisplay = document.getElementById('roomLinkDisplay');
+                            const passwordDisplaySection = document.getElementById('passwordDisplaySection');
+                            const successMessage = document.getElementById('successMessage');
+                            if (roomIdDisplay) roomIdDisplay.textContent = room.roomId;
+                            if (roomPassDisplay) roomPassDisplay.textContent = room.password || 'بدون رمز';
+                            if (roomLinkDisplay) roomLinkDisplay.textContent = room.guestLink;
+                            if (passwordDisplaySection) passwordDisplaySection.style.display = room.password ? 'flex' : 'none';
+                            if (successMessage) successMessage.style.display = 'block';
                             // Rebuild host readiness after leaving/resetting a previous session.
                             preloadHostCallFrame(room.hostLink);
                         }
@@ -279,9 +294,9 @@
                     container.appendChild(item);
                 };
                 rooms.filter(room => room.role === 'host' || room.role === 'legacy')
-                    .forEach(room => renderRoom(createContainer, room, 'host'));
+                    .forEach(room => createContainers.forEach(container => renderRoom(container, room, 'host')));
                 rooms.filter(room => room.role === 'guest' || room.role === 'legacy')
-                    .forEach(room => renderRoom(joinContainer, room, 'guest'));
+                    .forEach(room => joinContainers.forEach(container => renderRoom(container, room, 'guest')));
             } catch (error) {
                 console.error('Error in populatePreviousRooms:', error);
                 showToast('خطا در بارگذاری اتاق‌های قبلی', 'error');
@@ -333,7 +348,7 @@
             }
         }
 
-        function selectAction(action) {
+        function selectAction(action, preserveRoom = false) {
             try {
                 const actionSelection = document.getElementById('actionSelection');
                 const createCallForm = document.getElementById('createCallForm');
@@ -344,7 +359,7 @@
                 actionSelection.style.display = 'none';
                 if (action === 'create') {
                     createCallForm.classList.add('active');
-                    generateRoomId();
+                    if (!preserveRoom) generateRoomId();
                 } else {
                     const joinCallForm = document.getElementById('joinCallForm');
                     if (joinCallForm) joinCallForm.classList.add('active');
@@ -745,6 +760,25 @@
             }
         }
 
+        function requestEmbeddedCallHangup() {
+            const iframe = document.getElementById('mainVideoFrame');
+            if (!iframe || !iframe.contentWindow || !iframe.src) return Promise.resolve(false);
+
+            let messageSent = false;
+            try {
+                // VDO.Ninja IFRAME API: close:true requests a normal hangup.
+                // The remote service is cross-origin; never use '*' as targetOrigin.
+                iframe.contentWindow.postMessage({ close: true }, new URL(SERVER_URL).origin);
+                messageSent = true;
+            } catch (error) {
+                console.warn('Unable to send embedded call hangup:', error);
+            }
+
+            // postMessage has no guaranteed close acknowledgement. Give the embedded
+            // page a short task window to process the command, then tear down its context.
+            return new Promise(resolve => window.setTimeout(() => resolve(messageSent), 250));
+        }
+
         function resetVideoFrame() {
             try {
                 clearIframeLoadTimeout();
@@ -776,47 +810,47 @@
             }
         }
 
-        function leaveCall() {
+        async function leaveCall() {
             const callContainer = document.getElementById('callContainer');
+            if (leaveCallInProgress) return;
             if (!callContainer || !callContainer.classList.contains('active')) {
                 resetUI();
                 return;
             }
 
-            if (confirm('آیا از خروج از تماس اطمینان دارید؟')) {
-                try {
-                    callRequestInProgress = false;
-                    clearIframeLoadTimeout();
-                    callAttemptId += 1;
-                    // Stop timer
-                    if (timerInterval) {
-                        clearInterval(timerInterval);
-                        timerInterval = null;
-                    }
-                    callStartTime = null;
-
-                    // Stop media stream
-                    if (localStream) {
-                        localStream.getTracks().forEach(track => {
-                            track.stop();
-                            track.enabled = false;
-                        });
-                        localStream = null;
-                    }
-
-                    // Reset global variables
-                    callInfo = {};
-                    userInfo = {};
-
-                    // Reset UI
-                    resetUI();
-
-                    showToast('شما از تماس خارج شدید', 'success');
-                } catch (error) {
-                    console.error('Error in leaveCall:', error);
-                    showToast('خطا در خروج از تماس', 'error');
-                    resetUI();
+            if (!confirm('آیا از خروج از تماس اطمینان دارید؟')) return;
+            leaveCallInProgress = true;
+            try {
+                callRequestInProgress = false;
+                clearIframeLoadTimeout();
+                callAttemptId += 1;
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
                 }
+                callStartTime = null;
+
+                // Ask the embedded VDO.Ninja page to hang up before destroying its iframe.
+                await requestEmbeddedCallHangup();
+
+                if (localStream) {
+                    localStream.getTracks().forEach(track => {
+                        track.stop();
+                        track.enabled = false;
+                    });
+                    localStream = null;
+                }
+
+                callInfo = {};
+                userInfo = {};
+                resetUI();
+                showToast('از تماس خارج شدید؛ فهرست ورودهای قبلی آماده است.', 'success');
+            } catch (error) {
+                console.error('Error in leaveCall:', error);
+                showToast('خطا در خروج از تماس؛ محیط تماس بازنشانی شد.', 'error');
+                resetUI();
+            } finally {
+                leaveCallInProgress = false;
             }
         }
 
