@@ -21,17 +21,18 @@ test('encodes room and password parameters without signaling overrides', () => {
     assert.equal(result.searchParams.has('minipreview'), true);
 });
 
-test('host and guest URLs both omit proxy while preserving host privilege', () => {
-    const host = new URL(buildCallUrl(['proxy', 'room=host-room', 'host']));
-    const guest = new URL(buildCallUrl(['room=guest-room']));
-    assert.equal(host.searchParams.has('proxy'), false);
-    for (const url of [host, guest]) assert.equal(url.searchParams.has('wss'), false);
-    assert.equal(guest.searchParams.has('proxy'), false);
-    assert.equal(host.searchParams.has('host'), true);
-    assert.equal(host.searchParams.get('room'), 'host-room');
-    assert.equal(host.searchParams.has('host'), true);
-    assert.equal(guest.searchParams.has('host'), false);
-    assert.equal(guest.searchParams.get('room'), 'guest-room');
+test('both participants use the same room URL without host or director role parameters', () => {
+    const create = new URL(buildCallUrl(['room=shared-room', 'p=secret123']));
+    const join = new URL(buildCallUrl(['room=shared-room', 'p=secret123']));
+    for (const url of [create, join]) {
+        assert.equal(url.searchParams.get('room'), 'shared-room');
+        assert.equal(url.searchParams.get('p'), 'secret123');
+        assert.equal(url.searchParams.has('host'), false);
+        assert.equal(url.searchParams.has('director'), false);
+        assert.equal(url.searchParams.has('proxy'), false);
+        assert.equal(url.searchParams.has('wss'), false);
+    }
+    assert.equal(create.toString(), join.toString());
 });
 
 test('URL builder strips proxy and wss even when a caller supplies them', () => {
@@ -41,26 +42,26 @@ test('URL builder strips proxy and wss even when a caller supplies them', () => 
     assert.equal(result.searchParams.get('room'), 'proxy-free-room');
 });
 
-test('all generated guest links omit proxy and host privilege', () => {
+test('create, join, saved-room, and copy links never append host or director parameters', () => {
     const createStart = source.indexOf('async function createCall()');
     const createEnd = source.indexOf('async function enterCall()', createStart);
     const createBody = source.slice(createStart, createEnd);
-    assert.ok(createBody.includes('const inviteParams = [`room=${roomId}`]'));
-    assert.ok(createBody.includes('const hostParams = [`room=${roomId}`, `host`]'));
-    assert.doesNotMatch(createBody, /hostParams.*proxy/);
-    assert.doesNotMatch(createBody, /inviteParams\.push\(`host`\)/);
+    assert.ok(createBody.includes('const roomParams = [`room=${roomId}`]'));
+    assert.doesNotMatch(createBody, /['"`]host['"`]/);
+    assert.doesNotMatch(createBody, /director/);
 
     const joinStart = source.indexOf('async function joinCall()');
     const joinEnd = source.indexOf('function restoreLoginAfterCallFailure()', joinStart);
     const joinBody = source.slice(joinStart, joinEnd);
-    assert.ok(joinBody.includes('const linkParams = [`room=${callInfo.roomId}`]'));
-    assert.doesNotMatch(joinBody, /linkParams\.push\(`host`\)/);
+    assert.ok(joinBody.includes('const roomParams = [`room=${roomId}`]'));
+    assert.doesNotMatch(joinBody, /['"`]host['"`]/);
+    assert.doesNotMatch(joinBody, /director/);
 
-    const copyStart = source.indexOf('function copyRoomLink()');
-    const copyEnd = source.indexOf('function startCallTimer()', copyStart);
-    const copyBody = source.slice(copyStart, copyEnd);
-    assert.ok(copyBody.includes('const linkParams = [`room=${callInfo.roomId}`]'));
-    assert.doesNotMatch(copyBody, /linkParams\.push\(`host`\)/);
+    const savedStart = source.indexOf('function buildSavedRoomLinks(');
+    const savedEnd = source.indexOf('function normalizeSavedRoom(', savedStart);
+    const savedBody = source.slice(savedStart, savedEnd);
+    assert.match(savedBody, /return \{ guestLink: roomLink, hostLink: roomLink \}/);
+    assert.doesNotMatch(savedBody, /['"`]host['"`]|director/);
 });
 
 test('saved room records persist passwords, role, and both rebuilt links', () => {
@@ -114,7 +115,7 @@ test('host preload state is cleared when a call iframe is reset', () => {
     const context = {
         hostFramePreloadTimeout: 42,
         hostFramePreloadState: 'ready',
-        hostFramePreloadUrl: 'https://server.online-exam.ir/?room=old-room&host',
+        hostFramePreloadUrl: 'https://server.online-exam.ir/?room=old-room',
         window: { clearTimeout(id) { cleared.push(id); } },
         document: { getElementById(id) { return id === 'enterCallBtn' ? enterButton : null; } }
     };
@@ -231,4 +232,25 @@ test('saved room history is rendered on the post-exit home screen and can restor
     const populateBody = source.slice(populateStart, populateEnd);
     assert.ok(populateBody.includes('preloadHostCallFrame(room.hostLink)'));
     assert.ok(populateBody.includes("successMessage.style.display = 'block'"));
+});
+
+
+test('Mini self-preview is opt-in and does not leak between create and join forms', () => {
+    const linksStart = source.indexOf('function buildSavedRoomLinks(');
+    const linksEnd = source.indexOf('function normalizeSavedRoom(', linksStart);
+    const linksBody = source.slice(linksStart, linksEnd);
+    assert.match(linksBody, /miniPreview \? \['minipreview'\] : \[\]/);
+    const saveStart = source.indexOf('function saveToLocalStorage()');
+    const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
+    const saveBody = source.slice(saveStart, saveEnd);
+    assert.match(saveBody, /callInfo\.miniPreview = Boolean\(callInfo\.miniPreview\)/);
+    assert.doesNotMatch(saveBody, /miniPreviewCreate.*checked|miniPreviewJoin.*checked/);
+    assert.match(source, /const miniPreview = miniPreviewCreate \? miniPreviewCreate\.checked : false/);
+    assert.match(source, /const miniPreview = document\.getElementById\('miniPreviewJoin'\) \? document\.getElementById\('miniPreviewJoin'\)\.checked : false/);
+});
+
+test('room IDs and optional room passwords respect VDO.Ninja 49-character maximum', () => {
+    assert.match(source, /\^\[a-zA-Z0-9\]\{6,49\}\$/);
+    assert.match(source, /\^\[a-zA-Z0-9\]\{0,49\}\$/);
+    assert.match(source, /\^\[a-zA-Z0-9\]\{1,49\}\$/);
 });
