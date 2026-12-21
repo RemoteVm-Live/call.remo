@@ -204,3 +204,30 @@ test('saved passwords are restored to the matching create or join form', () => {
     assert.ok(loadBody.includes("callInfo.role === 'host' ? (callInfo.password || '') : ''"));
     assert.ok(loadBody.includes("callInfo.role === 'guest' ? (callInfo.password || '') : ''"));
 });
+
+
+test('leaving sends a VDO.Ninja hangup to the exact embedded server origin before iframe reset', () => {
+    const hangupStart = source.indexOf('function requestEmbeddedCallHangup()');
+    const hangupEnd = source.indexOf('function resetVideoFrame()', hangupStart);
+    const hangupBody = source.slice(hangupStart, hangupEnd);
+    assert.ok(hangupBody.includes('postMessage({ close: true }, new URL(SERVER_URL).origin)'));
+    assert.ok(hangupBody.includes('window.setTimeout'));
+    assert.ok(hangupBody.includes('250'));
+    const leaveStart = source.indexOf('async function leaveCall()');
+    const leaveEnd = source.indexOf('function showToast()', leaveStart);
+    const leaveBody = source.slice(leaveStart, leaveEnd);
+    assert.ok(leaveBody.includes('await requestEmbeddedCallHangup()'));
+    assert.ok(leaveBody.indexOf('await requestEmbeddedCallHangup()') < leaveBody.indexOf('resetUI()'));
+});
+
+test('saved room history is rendered on the post-exit home screen and can restore either role', () => {
+    assert.ok(source.includes("'previousCreateRoomsHome'"));
+    assert.ok(source.includes("'previousJoinRoomsHome'"));
+    assert.ok(source.includes('selectAction(isHost ? \'create\' : \'join\', true)'));
+    assert.ok(source.includes('if (!preserveRoom) generateRoomId()'));
+    const populateStart = source.indexOf('function populatePreviousRooms()');
+    const populateEnd = source.indexOf('function toggleAccordion', populateStart);
+    const populateBody = source.slice(populateStart, populateEnd);
+    assert.ok(populateBody.includes('preloadHostCallFrame(room.hostLink)'));
+    assert.ok(populateBody.includes("successMessage.style.display = 'block'"));
+});
