@@ -276,3 +276,22 @@ body{position:relative;isolation:isolate}
  .call-hero-network-links .network-link,.call-hero-node-halos circle,.toast.show{animation:none!important}
  .call-hero-network-packets{display:none!important}
 }
+
+
+/* Simplified connection motif and hidden-by-default notification */
+.page-background{opacity:.82}
+.call-hero-orbit.orbit-one{stroke-opacity:.25;stroke-width:1}
+.call-hero-orbit.orbit-two{stroke-opacity:.16;stroke-dasharray:none}
+.call-hero-orbit.orbit-three{stroke-opacity:.12}
+.call-hero-ring.ring-one{opacity:.2}
+.call-hero-ring.ring-two{opacity:.12}
+.call-hero-wave{opacity:.22}
+.call-hero-network-links .network-link{stroke-opacity:.22;stroke-dasharray:none;animation:none}
+.call-hero-network-links .link-cross{display:none}
+.call-hero-network-links .link-b{stroke-opacity:.18}
+.call-hero-network-packets circle{display:none}
+.call-hero-network-packets circle:first-child{display:block;opacity:.68;filter:drop-shadow(0 0 4px rgba(85,242,231,.45))}
+.call-hero-node-halos circle{opacity:.48;animation:none;fill:rgba(8,27,39,.2);stroke-opacity:.32}
+.call-hero-node-halos circle:nth-child(even){stroke-opacity:.22}
+.toast{display:none}
+.toast.show{display:flex}
