@@ -22,7 +22,7 @@
             params.forEach(param => {
                 const separator = param.indexOf('=');
                 const key = separator === -1 ? param : param.slice(0, separator);
-                // Never emit legacy proxy or client-supplied signaling parameters.
+                // Keep generated participant URLs free of proxy, signaling, and privileged-role flags.
                 if (['proxy', 'wss', 'host', 'director'].includes(key.toLowerCase())) return;
                 if (separator === -1) url.searchParams.set(key, '');
                 else url.searchParams.set(key, param.slice(separator + 1));
