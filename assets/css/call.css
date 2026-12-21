@@ -269,9 +269,10 @@ body{position:relative;isolation:isolate}
 .toast[data-type="error"] .icon{color:#ff9299;filter:drop-shadow(0 0 7px rgba(255,112,125,.3))}
 .toast[data-type="warning"]{border-color:rgba(247,195,91,.62);background:linear-gradient(120deg,rgba(57,41,17,.97),rgba(27,24,20,.97))}
 .toast[data-type="warning"] .icon{color:#ffd477;filter:drop-shadow(0 0 7px rgba(247,195,91,.3))}
-.toast.show{animation:toastEnter 240ms cubic-bezier(.2,.8,.2,1) both}
+.toast.show{display:flex;animation:toastEnter 240ms cubic-bezier(.2,.8,.2,1) both}
 @keyframes toastEnter{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @media(max-width:600px){.toast{top:68px;right:12px;max-width:calc(100vw - 24px);padding:11px 13px;font-size:.84rem}}
 @media(prefers-reduced-motion:reduce){
  .call-hero-network-links .network-link,.call-hero-node-halos circle,.toast.show{animation:none!important}
+ .call-hero-network-packets{display:none!important}
 }
