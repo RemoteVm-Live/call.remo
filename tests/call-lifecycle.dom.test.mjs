@@ -42,7 +42,8 @@ test('host room can be entered, exited, restored from history and re-entered wit
   assert.equal(d.getElementById('callContainer').classList.contains('active'), true, JSON.stringify(w.debugCall()));
   assert.equal(d.getElementById('userNameDisplay').textContent, 'HostUser');
   await exitCall(w);
-  const history = d.querySelector('#previousCreateRoomsHome .previous-room');
+  d.querySelector('#actionSelection .action-btn').click();
+  const history = d.querySelector('#previousCreateRooms .previous-room');
   assert.ok(history);
   history.click();
   loadFrame(w, d);
@@ -53,7 +54,7 @@ test('host room can be entered, exited, restored from history and re-entered wit
 });
 
 test('guest room can be joined, exited, restored from history and rejoined without refresh', async () => {
-  const { dom, w, d } = harness();
+  const { dom, w, d } = await harness();
   d.getElementById('joinUserName').value = 'GuestUser';
   d.getElementById('joinRoomId').value = 'guestroom123';
   d.getElementById('joinRoomPassword').value = 'secret2';
@@ -62,7 +63,8 @@ test('guest room can be joined, exited, restored from history and rejoined witho
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(d.getElementById('userNameDisplay').textContent, 'GuestUser');
   await exitCall(w);
-  const history = d.querySelector('#previousJoinRoomsHome .previous-room');
+  d.querySelectorAll('#actionSelection .action-btn')[1].click();
+  const history = d.querySelector('#previousJoinRooms .previous-room');
   assert.ok(history);
   history.click();
   await w.joinCall();
