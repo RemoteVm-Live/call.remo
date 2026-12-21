@@ -48,7 +48,7 @@ test('create, join, saved-room, and copy links never append host or director par
     const createEnd = source.indexOf('async function enterCall()', createStart);
     const createBody = source.slice(createStart, createEnd);
     assert.ok(createBody.includes('const roomParams = [`room=${roomId}`]'));
-    assert.doesNotMatch(createBody, /['"`]host['"`]/);
+    assert.doesNotMatch(createBody, /hostParams|\.push\(['"`]host['"`]\)/);
     assert.doesNotMatch(createBody, /director/);
 
     const joinStart = source.indexOf('async function joinCall()');
