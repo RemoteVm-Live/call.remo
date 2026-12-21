@@ -176,13 +176,18 @@ button,a{-webkit-tap-highlight-color:transparent}
 /* Full-page live-signal background and glass action cards */
 body{position:relative;isolation:isolate}
 .page-background{
- position:fixed;z-index:-1;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:.72
+ position:fixed;z-index:0;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;opacity:.94
 }
 .page-background::before{
  content:"";position:absolute;inset:0;
- background:radial-gradient(ellipse at 50% 44%,rgba(8,34,48,.08),rgba(5,10,17,.46) 72%),linear-gradient(180deg,rgba(5,10,17,.22),rgba(5,10,17,.48))
+ background:
+  linear-gradient(180deg,rgba(5,10,17,.08),rgba(5,10,17,.16) 58%,rgba(5,10,17,.34)),
+  radial-gradient(ellipse at 50% 28%,rgba(8,34,48,.02),rgba(5,10,17,.22) 76%)
 }
-.page-background .call-hero-svg{display:block;width:min(100vw,1120px);height:min(100vh,940px);min-height:0;overflow:visible}
+.page-background .call-hero-svg{
+ display:block;width:min(154vw,1900px);height:148vh;min-height:0;max-width:none;
+ overflow:visible;transform:translateY(-17vh)
+}
 .call-hero-grid path{fill:none;stroke:#75dce7;stroke-width:1;stroke-opacity:.07}
 .call-hero-orbit{fill:none;stroke:#7cdde8;stroke-width:1.15;stroke-opacity:.34;transform-box:fill-box;transform-origin:center}
 .call-hero-orbit.orbit-two{stroke:#a99aff;stroke-opacity:.3;stroke-dasharray:5 9}
@@ -196,13 +201,13 @@ body{position:relative;isolation:isolate}
 .call-hero-nodes circle:nth-child(even){stroke:#b2a5ff;filter:drop-shadow(0 0 6px rgba(169,154,255,.6))}
 .call-hero-center-dot{fill:#c2fff6;filter:drop-shadow(0 0 8px #62f2e6)}
 .login-container{position:relative;z-index:1}
-.login-card{background:rgba(8,20,31,.72);border-color:rgba(137,199,220,.22);-webkit-backdrop-filter:blur(22px) saturate(125%);backdrop-filter:blur(22px) saturate(125%)}
+.login-card{background:rgba(8,20,31,.24);border-color:rgba(137,199,220,.24);-webkit-backdrop-filter:blur(5px) saturate(112%);backdrop-filter:blur(5px) saturate(112%)}
 #actionSelection{position:relative;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 #actionSelection .action-buttons{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
 #actionSelection .action-btn{
  position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:13px;min-height:116px;padding:19px 17px;overflow:hidden;
- border:1px solid rgba(137,199,220,.23);border-radius:16px;background:linear-gradient(145deg,rgba(20,48,62,.54),rgba(8,22,34,.48));
- box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 30px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(16px) saturate(135%);backdrop-filter:blur(16px) saturate(135%);
+ border:1px solid rgba(137,199,220,.25);border-radius:16px;background:linear-gradient(145deg,rgba(20,48,62,.34),rgba(8,22,34,.3));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 12px 30px rgba(0,0,0,.14);-webkit-backdrop-filter:blur(8px) saturate(125%);backdrop-filter:blur(8px) saturate(125%);
  color:var(--rv-ink);text-align:right;cursor:pointer;transition:transform var(--rv-base),background var(--rv-base),border-color var(--rv-base),box-shadow var(--rv-base)
 }
 #actionSelection .action-btn::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.075),transparent 42%);opacity:.7}
@@ -225,10 +230,10 @@ body{position:relative;isolation:isolate}
 .call-hero-core{animation:callHeroCoreBreath 5.5s ease-in-out infinite}
 .call-hero-wave{animation:callHeroSignal 5s ease-in-out infinite}
 @media(max-width:760px){
- .page-background{opacity:.58}
- .page-background .call-hero-svg{width:145vw;height:78vh;max-width:none}
+ .page-background{opacity:.76}
+ .page-background .call-hero-svg{width:190vw;height:132vh;max-width:none;transform:translateY(-12vh)}
  #actionSelection .action-buttons{grid-template-columns:minmax(0,1fr);gap:11px}
  #actionSelection .action-btn{min-height:94px;padding:15px 16px;border-radius:14px}
 }
-@media(max-width:440px){.page-background{opacity:.48}.page-background .call-hero-svg{width:165vw;height:70vh}}
+@media(max-width:440px){.page-background{opacity:.66}.page-background .call-hero-svg{width:220vw;height:120vh;transform:translateY(-9vh)}}
 @media(prefers-reduced-motion:reduce){.call-hero-orbit,.call-hero-ring,.call-hero-core,.call-hero-wave{animation:none!important}}
