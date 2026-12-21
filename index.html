@@ -151,7 +151,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="roomId">شناسه اتاق <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="roomId" placeholder="مثال: call1234" oninput="restrictInput(this)" pattern="[a-zA-Z0-9]+" maxlength="20" required aria-required="true">
+                        <input type="text" class="form-input" id="roomId" placeholder="مثال: call1234" oninput="restrictInput(this)" pattern="[a-zA-Z0-9]{6,64}" minlength="6" maxlength="64" required aria-required="true">
                         <span class="error-message" id="roomIdError">فقط حروف انگلیسی و اعداد مجاز است</span>
                     </div>
                     <div class="form-group">
@@ -230,7 +230,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="joinRoomId">شناسه اتاق <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="joinRoomId" placeholder="شناسه دریافت‌شده" pattern="[a-zA-Z0-9]+" oninput="restrictInput(this)" required aria-required="true">
+                        <input type="text" class="form-input" id="joinRoomId" placeholder="شناسه دریافت‌شده" pattern="[a-zA-Z0-9]{6,64}" minlength="6" maxlength="64" oninput="restrictInput(this)" required aria-required="true">
                         <span class="error-message" id="joinRoomIdError">فقط حروف انگلیسی و اعداد مجاز است</span>
                     </div>
                     <div class="form-group">
