@@ -15,8 +15,9 @@ function harness() {
   w.clearInterval = () => {};
   w.setTimeout = (fn, ms) => { const n = ++id; if (ms === 250) queueMicrotask(fn); return n; };
   w.clearTimeout = () => {};
-  w.eval(app + `\n;Object.assign(window, { createCall, enterCall, joinCall, leaveCall, getSavedRooms, debugCall: () => ({ hostFramePreloadState, callInfo, userInfo }) });`);
-  w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
+  w.eval(app + `\n;Object.assign(window, { createCall, enterCall, joinCall, leaveCall, getSavedRooms, loadStoredData, populatePreviousRooms, debugCall: () => ({ hostFramePreloadState, callInfo, userInfo }) });`);
+  w.loadStoredData();
+  w.populatePreviousRooms();
   return { dom, w, d: w.document };
 }
 function loadFrame(w, d) {
