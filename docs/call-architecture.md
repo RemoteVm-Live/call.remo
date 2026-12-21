@@ -47,6 +47,10 @@ This protocol is documentation only; it is not implemented by the remote signali
 
 ## Resource lifecycle
 
+- Leaving an active call sends the VDO.Ninja IFRAME API `{ close: true }` command to the configured iframe origin (`https://server.online-exam.ir`) before removing the browsing context.
+- The API does not provide a guaranteed close acknowledgement; the parent allows a short 250 ms processing window, then removes and recreates the iframe as a deterministic fallback. This is best-effort remote hangup, not proof that every remote peer observed the disconnect.
+- The post-exit home screen renders host and guest history directly. Selecting a host history item restores its room credentials and invitation display, then starts a fresh host preload; selecting a guest history item opens the join form with the saved values.
+- History is re-rendered idempotently after UI reset and remains in localStorage.
 - One active iframe load attempt is allowed at a time.
 - Each attempt receives a monotonically increasing ID; callbacks from older attempts are ignored.
 - The iframe timeout is cleared on load, error, retry, failure cleanup, and leave.
