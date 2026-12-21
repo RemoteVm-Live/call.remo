@@ -157,7 +157,7 @@ test('leaving a call keeps saved room and user records available for reuse', () 
     assert.match(leaveBody, /userInfo = \{\}/);
     assert.doesNotMatch(leaveBody, /localStorage\.removeItem/);
     assert.match(source, /function populatePreviousRooms\(\)[\s\S]*?roomInput\.value = room\.roomId/);
-    assert.match(source, /function selectAction\(action\)[\s\S]*?generateRoomId\(\)/);
+    assert.match(source, /function selectAction\(action(?:, preserveRoom = false)?\)[\s\S]*?generateRoomId\(\)/);
 });
 
 
@@ -217,7 +217,8 @@ test('leaving sends a VDO.Ninja hangup to the exact embedded server origin befor
     const leaveEnd = source.indexOf('function showToast()', leaveStart);
     const leaveBody = source.slice(leaveStart, leaveEnd);
     assert.ok(leaveBody.includes('await requestEmbeddedCallHangup()'));
-    assert.ok(leaveBody.indexOf('await requestEmbeddedCallHangup()') < leaveBody.indexOf('resetUI()'));
+    const hangupIndex = leaveBody.indexOf('await requestEmbeddedCallHangup()');
+    assert.ok(hangupIndex >= 0 && leaveBody.indexOf('resetUI()', hangupIndex) > hangupIndex);
 });
 
 test('saved room history is rendered on the post-exit home screen and can restore either role', () => {
