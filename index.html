@@ -194,13 +194,13 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="roomId">شناسه اتاق <span style="color: var(--danger);">*</span></label>
-                        <input type="text" class="form-input" id="roomId" placeholder="مثال: call1234" oninput="restrictInput(this)" pattern="[a-zA-Z0-9]{6,64}" minlength="6" maxlength="64" required aria-required="true">
+                        <input type="text" class="form-input" id="roomId" placeholder="مثال: call1234" oninput="restrictInput(this)" pattern="[a-zA-Z0-9]{6,49}" minlength="6" maxlength="49" required aria-required="true">
                         <span class="error-message" id="roomIdError">فقط حروف انگلیسی و اعداد مجاز است</span>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="roomPassword">رمز عبور اتاق (اختیاری)</label>
                         <div class="password-container">
-                            <input type="password" class="form-input password-field" id="roomPassword" placeholder="رمز عبور امن وارد کنید" pattern="[a-zA-Z0-9]*" oninput="restrictInput(this)">
+                            <input type="password" class="form-input password-field" id="roomPassword" placeholder="رمز عبور امن وارد کنید" pattern="[a-zA-Z0-9]{0,49}" maxlength="49" oninput="restrictInput(this)">
                             <button type="button" class="password-toggle" onclick="togglePasswordVisibility('roomPassword', 'passwordToggleCreate')">
                                 <svg class="icon" aria-hidden="true" id="passwordToggleCreate"><use href="#icon-eye"></use></svg>
                             </button>
@@ -279,7 +279,7 @@
                     <div class="form-group">
                         <label class="form-label" for="joinRoomPassword">رمز عبور اتاق (در صورت وجود)</label>
                         <div class="password-container">
-                            <input type="password" class="form-input password-field" id="joinRoomPassword" placeholder="رمز عبور دریافت‌شده" pattern="[a-zA-Z0-9]*" oninput="restrictInput(this)">
+                            <input type="password" class="form-input password-field" id="joinRoomPassword" placeholder="رمز عبور دریافت‌شده" pattern="[a-zA-Z0-9]{0,49}" maxlength="49" oninput="restrictInput(this)">
                             <button type="button" class="password-toggle" onclick="togglePasswordVisibility('joinRoomPassword', 'passwordToggleJoin')">
                                 <svg class="icon" aria-hidden="true" id="passwordToggleJoin"><use href="#icon-eye"></use></svg>
                             </button>
