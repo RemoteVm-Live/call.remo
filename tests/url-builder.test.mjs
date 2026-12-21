@@ -39,6 +39,7 @@ test('URL builder strips proxy and wss even when a caller supplies them', () => 
     const result = new URL(buildCallUrl(['proxy', 'proxy=', 'wss=wss%3A%2F%2Fexample.test%2Fws', 'room=proxy-free-room', 'host']));
     assert.equal(result.searchParams.has('proxy'), false);
     assert.equal(result.searchParams.has('wss'), false);
+    assert.equal(result.searchParams.has('host'), false);
     assert.equal(result.searchParams.get('room'), 'proxy-free-room');
 });
 
