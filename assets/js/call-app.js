@@ -109,6 +109,7 @@
                     return;
                 }
 
+                setPageArtworkActive(true);
                 callHeader.style.display = 'flex';
                 callInfo.style.display = 'none';
                 leaveCallBtn.classList.remove('active');
@@ -555,6 +556,7 @@
         async function enterCall() {
             if (callRequestInProgress || hostFramePreloadState !== 'ready') return;
             callRequestInProgress = true;
+            setPageArtworkActive(false);
 
             try {
                 if (!callInfo.roomId || !userInfo.name) {
@@ -599,6 +601,7 @@
             } catch (error) {
                 console.error('Error in enterCall:', error);
                 callRequestInProgress = false;
+                setPageArtworkActive(true);
                 showToast('ورود به محیط تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ دوباره تلاش کنید.', 'error');
             }
         }
@@ -652,6 +655,7 @@
                 }
 
                 callRequestInProgress = true;
+                setPageArtworkActive(false);
                 // Do not request camera/microphone access in the parent page.
                 // Load the room first so the embedded call service can present its
                 // own permission prompt and device-selection experience.
@@ -714,6 +718,7 @@
             const copyRoomLinkBtn = document.getElementById('copyRoomLinkBtn');
 
             if (loadingOverlay) loadingOverlay.classList.remove('active');
+            setPageArtworkActive(true);
             if (loginScreen) loginScreen.style.display = 'flex';
             if (callContainer) callContainer.classList.remove('active');
             if (callInfoElement) callInfoElement.style.display = 'none';
@@ -859,14 +864,28 @@
             }
         }
 
+        function setPageArtworkActive(active) {
+            document.body.classList.toggle('call-flow-active', !active);
+        }
+
         function showToast(message, type = 'success') {
             const toast = document.getElementById('toast');
             const toastMessage = document.getElementById('toastMessage');
             if (toast && toastMessage) {
+                const normalizedType = ['success', 'error', 'warning'].includes(type) ? type : 'success';
+                const iconUse = toast.querySelector('use');
                 toastMessage.textContent = message;
-                toast.style.background = type === 'error' ? 'var(--danger)' : 'var(--success)';
-                toast.classList.add('show');
-                setTimeout(() => toast.classList.remove('show'), 3000);
+                toast.dataset.type = normalizedType;
+                toast.classList.remove('toast--success', 'toast--error', 'toast--warning');
+                toast.classList.add('toast--' + normalizedType, 'show');
+                toast.setAttribute('role', normalizedType === 'success' ? 'status' : 'alert');
+                toast.setAttribute('aria-live', normalizedType === 'success' ? 'polite' : 'assertive');
+                if (iconUse) iconUse.setAttribute('href', normalizedType === 'success' ? '#icon-check-circle' : '#icon-alert-circle');
+                if (toast._dismissTimer) window.clearTimeout(toast._dismissTimer);
+                toast._dismissTimer = window.setTimeout(() => {
+                    toast.classList.remove('show');
+                    toast._dismissTimer = null;
+                }, 3600);
             } else {
                 console.error('Toast elements not found');
             }
