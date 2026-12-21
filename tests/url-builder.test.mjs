@@ -73,11 +73,11 @@ test('saved room records persist passwords, role, and both rebuilt links', () =>
     assert.match(saveBody, /version: 2, rooms: updated/);
     assert.match(source, /function normalizeSavedRoom/);
     assert.match(source, /function getSavedRooms/);
-    assert.match(source, /function isTrustedCallLink/);
-    assert.match(source, /new URL\(value\)\.origin === new URL\(SERVER_URL\)\.origin/);
+    assert.match(source, /function buildSavedRoomLinks/);
+    assert.match(source, /Persisted URLs are untrusted/);
     assert.match(source, /role === 'host' \|\| room\.role === 'legacy'/);
     assert.match(source, /role === 'guest' \|\| room\.role === 'legacy'/);
-    assert.doesNotMatch(source, /userInfoDisplay\.innerHTML/);
+    assert.doesNotMatch(source, /userInfoDisplay\.textContent\s*=/);
 });
 
 test('saved room identity is role-scoped and room IDs have no legacy 20-character cap', () => {
@@ -85,7 +85,7 @@ test('saved room identity is role-scoped and room IDs have no legacy 20-characte
     const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
     const saveBody = source.slice(saveStart, saveEnd);
     assert.match(saveBody, /room\.role === role && room\.roomId === callInfo\.roomId/);
-    assert.match(source, /\^\[a-zA-Z0-9\]\{6,\}\$/);
+    assert.match(source, /\^\[a-zA-Z0-9\]\{6,64\}\$/);
     assert.doesNotMatch(source, /\{6,20\}/);
 });
 
