@@ -87,7 +87,7 @@ test('saved room identity is role-scoped and room IDs have no legacy 20-characte
     const saveEnd = source.indexOf('function populatePreviousRooms()', saveStart);
     const saveBody = source.slice(saveStart, saveEnd);
     assert.match(saveBody, /room\.role === role && room\.roomId === callInfo\.roomId/);
-    assert.match(source, /\^\[a-zA-Z0-9\]\{6,64\}\$/);
+    assert.match(source, /\^\[a-zA-Z0-9\]\{6,49\}\$/);
     assert.doesNotMatch(source, /\{6,20\}/);
 });
 
