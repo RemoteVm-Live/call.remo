@@ -143,15 +143,17 @@
 
         function buildSavedRoomLinks(roomId, password, miniPreview) {
             const common = [`room=${roomId}`, ...(password ? [`p=${password}`] : []), ...(miniPreview ? ['minipreview'] : [])];
-            return { guestLink: buildCallUrl(common), hostLink: buildCallUrl([`room=${roomId}`, 'host', ...(password ? [`p=${password}`] : []), ...(miniPreview ? ['minipreview'] : [])]) };
+            const roomLink = buildCallUrl(common);
+            // Both participants use the same VDO.Ninja room URL; create/join is app-side metadata only.
+            return { guestLink: roomLink, hostLink: roomLink };
         }
 
         function normalizeSavedRoom(room, fallbackRole = 'legacy') {
             if (!room || typeof room !== 'object') return null;
             const roomId = typeof room.roomId === 'string' ? room.roomId.trim() : '';
             const name = typeof room.name === 'string' ? room.name.trim() : '';
-            if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId) || !/^[a-zA-Z0-9]+$/.test(name)) return null;
-            const password = typeof room.password === 'string' && /^[a-zA-Z0-9]*$/.test(room.password) ? room.password : '';
+            if (!/^[a-zA-Z0-9]{6,49}$/.test(roomId) || !/^[a-zA-Z0-9]+$/.test(name)) return null;
+            const password = typeof room.password === 'string' && /^[a-zA-Z0-9]{0,49}$/.test(room.password) ? room.password : '';
             const miniPreview = Boolean(room.miniPreview);
             const role = ['host', 'guest'].includes(room.role) ? room.role : fallbackRole;
             const createdAt = Number(room.createdAt || room.timestamp) || Date.now();
@@ -211,9 +213,8 @@
 
         function saveToLocalStorage() {
             try {
-                const miniPreviewCreate = document.getElementById('miniPreviewCreate');
-                const miniPreviewJoin = document.getElementById('miniPreviewJoin');
-                callInfo.miniPreview = Boolean((miniPreviewCreate && miniPreviewCreate.checked) || (miniPreviewJoin && miniPreviewJoin.checked) || callInfo.miniPreview);
+                // miniPreview is captured from the active create/join form before saving.
+                callInfo.miniPreview = Boolean(callInfo.miniPreview);
                 const role = callInfo.role === 'guest' ? 'guest' : 'host';
                 const { hostLink, guestLink } = buildSavedRoomLinks(callInfo.roomId, callInfo.password || '', Boolean(callInfo.miniPreview));
                 callInfo.guestLink = guestLink;
@@ -517,25 +518,23 @@
                     document.getElementById('roomIdError').classList.add('active');
                     return;
                 }
-                if (password && !regex.test(password)) {
+                if (password && !/^[a-zA-Z0-9]{1,49}$/.test(password)) {
                     roomPasswordInput.classList.add('error');
                     document.getElementById('roomPasswordError').classList.add('active');
+                    showToast('رمز عبور باید حداکثر ۴۹ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
                     return;
                 }
 
-                if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId)) {
-                    showToast('شناسه اتاق باید بین ۶ تا ۶۴ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
+                if (!/^[a-zA-Z0-9]{6,49}$/.test(roomId)) {
+                    showToast('شناسه اتاق باید بین ۶ تا ۴۹ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
                     return;
                 }
 
-                const inviteParams = [`room=${roomId}`];
-                if (password) inviteParams.push(`p=${password}`);
-                if (miniPreview) inviteParams.push(`minipreview`);
-                const link = buildCallUrl(inviteParams);
-                const hostParams = [`room=${roomId}`, `host`];
-                if (password) hostParams.push(`p=${password}`);
-                if (miniPreview) hostParams.push(`minipreview`);
-                callInfo = { roomId, password, miniPreview, role: 'host', guestLink: link, hostLink: buildCallUrl(hostParams) };
+                const roomParams = [`room=${roomId}`];
+                if (password) roomParams.push(`p=${password}`);
+                if (miniPreview) roomParams.push('minipreview');
+                const link = buildCallUrl(roomParams);
+                callInfo = { roomId, password, miniPreview, role: 'host', guestLink: link, hostLink: link };
                 userInfo = { name: userName };
                 saveToLocalStorage();
                 
@@ -546,7 +545,7 @@
                 successMessage.style.display = 'block';
                 showToast('اطلاعات دعوت آماده شد؛ در حال بارگذاری محیط تماس...', 'success');
 
-                preloadHostCallFrame(callInfo.hostLink);
+                preloadHostCallFrame(callInfo.guestLink);
             } catch (error) {
                 console.error('Error in createCall:', error);
                 showToast('خطا در ایجاد تماس. لطفاً دوباره تلاش کنید.', 'error');
@@ -641,16 +640,17 @@
                     loadingOverlay.classList.remove('active');
                     return;
                 }
-                if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId)) {
+                if (!/^[a-zA-Z0-9]{6,49}$/.test(roomId)) {
                     roomIdInput.classList.add('error');
                     document.getElementById('joinRoomIdError').classList.add('active');
                     loadingOverlay.classList.remove('active');
                     return;
                 }
-                if (password && !regex.test(password)) {
+                if (password && !/^[a-zA-Z0-9]{1,49}$/.test(password)) {
                     roomPasswordInput.classList.add('error');
                     document.getElementById('joinRoomPasswordError').classList.add('active');
                     loadingOverlay.classList.remove('active');
+                    showToast('رمز عبور باید حداکثر ۴۹ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
                     return;
                 }
 
@@ -659,10 +659,11 @@
                 // Do not request camera/microphone access in the parent page.
                 // Load the room first so the embedded call service can present its
                 // own permission prompt and device-selection experience.
-                const guestParams = [`room=${roomId}`];
-                if (password) guestParams.push(`p=${password}`);
-                if (miniPreview) guestParams.push(`minipreview`);
-                callInfo = { roomId, password, miniPreview, role: 'guest', guestLink: buildCallUrl(guestParams), hostLink: buildCallUrl([`room=${roomId}`, `host`, ...(password ? [`p=${password}`] : []), ...(miniPreview ? [`minipreview`] : [])]) };
+                const roomParams = [`room=${roomId}`];
+                if (password) roomParams.push(`p=${password}`);
+                if (miniPreview) roomParams.push('minipreview');
+                const roomLink = buildCallUrl(roomParams);
+                callInfo = { roomId, password, miniPreview, role: 'guest', guestLink: roomLink, hostLink: roomLink };
                 userInfo = { name: userName };
                 saveToLocalStorage();
 
