@@ -237,3 +237,41 @@ body{position:relative;isolation:isolate}
 }
 @media(max-width:440px){.page-background{opacity:.66}.page-background .call-hero-svg{width:220vw;height:120vh;transform:translateY(-9vh)}}
 @media(prefers-reduced-motion:reduce){.call-hero-orbit,.call-hero-ring,.call-hero-core,.call-hero-wave{animation:none!important}}
+
+
+/* Connected-network hero refinement, low-cost call transition and accessible glass toasts */
+.call-hero-network-links .network-link{
+ fill:none;stroke:#70e8e8;stroke-width:1.35;stroke-linecap:round;stroke-dasharray:5 11;
+ stroke-opacity:.58;animation:callNetworkFlow 8s linear infinite
+}
+.call-hero-network-links .link-b,.call-hero-network-links .link-cross{stroke:#a99aff;stroke-opacity:.48}
+.call-hero-network-links .link-c{animation-delay:-2.4s}
+.call-hero-network-links .link-b{animation-delay:-4s}
+.call-hero-network-links .link-d{animation-delay:-5.5s}
+.call-hero-network-packets circle{fill:#d6fffb;filter:drop-shadow(0 0 7px #55f2e7)}
+.call-hero-node-halos circle{fill:rgba(8,27,39,.42);stroke:#75e9e5;stroke-width:1;stroke-opacity:.5;transform-box:fill-box;transform-origin:center;animation:callNodeHandshake 4.4s ease-in-out infinite}
+.call-hero-node-halos circle:nth-child(even){stroke:#b4a7ff;animation-delay:-2.2s}
+@keyframes callNetworkFlow{to{stroke-dashoffset:-64}}
+@keyframes callNodeHandshake{0%,100%{opacity:.3;transform:scale(.86)}50%{opacity:.9;transform:scale(1.13)}}
+.call-flow-active .page-background{display:none!important;visibility:hidden!important}
+.toast{
+ display:flex;align-items:center;gap:12px;min-height:54px;padding:13px 17px;
+ border:1px solid rgba(190,220,235,.24);border-radius:15px;
+ background:rgba(7,19,29,.94);color:#f5fbff;
+ box-shadow:0 18px 48px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);
+ -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
+ font-size:.9rem;font-weight:600;line-height:1.9;text-shadow:0 1px 1px rgba(0,0,0,.22);
+}
+.toast .icon{width:22px;height:22px;flex:0 0 22px;color:#72edc0}
+.toast[data-type="success"]{border-color:rgba(89,225,172,.5);background:linear-gradient(120deg,rgba(8,43,38,.96),rgba(7,23,31,.96))}
+.toast[data-type="success"] .icon{color:#72edc0;filter:drop-shadow(0 0 7px rgba(89,225,172,.35))}
+.toast[data-type="error"]{border-color:rgba(255,112,125,.58);background:linear-gradient(120deg,rgba(59,20,31,.97),rgba(25,17,27,.97))}
+.toast[data-type="error"] .icon{color:#ff9299;filter:drop-shadow(0 0 7px rgba(255,112,125,.3))}
+.toast[data-type="warning"]{border-color:rgba(247,195,91,.62);background:linear-gradient(120deg,rgba(57,41,17,.97),rgba(27,24,20,.97))}
+.toast[data-type="warning"] .icon{color:#ffd477;filter:drop-shadow(0 0 7px rgba(247,195,91,.3))}
+.toast.show{animation:toastEnter 240ms cubic-bezier(.2,.8,.2,1) both}
+@keyframes toastEnter{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(max-width:600px){.toast{top:68px;right:12px;max-width:calc(100vw - 24px);padding:11px 13px;font-size:.84rem}}
+@media(prefers-reduced-motion:reduce){
+ .call-hero-network-links .network-link,.call-hero-node-halos circle,.toast.show{animation:none!important}
+}
