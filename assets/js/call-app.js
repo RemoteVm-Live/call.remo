@@ -15,6 +15,7 @@
         let hostFramePreloadTimeout = null;
         let leaveCallInProgress = false;
         const MAX_ROOMS = 10;
+        const MAX_ROOM_ID_LENGTH = 64;
 
         function buildCallUrl(params) {
             const url = new URL('/', SERVER_URL);
@@ -68,13 +69,13 @@
                 if (settled || attemptId !== callAttemptId) return;
                 settled = true;
                 clearIframeLoadTimeout();
-                handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
+                void handleCallLoadFailure('بارگذاری صفحه تماس ناموفق بود. اتصال اینترنت یا دسترسی به سرور را بررسی کنید.', loadingOverlay);
             };
             iframeLoadTimeout = window.setTimeout(() => {
                 if (settled || attemptId !== callAttemptId) return;
                 settled = true;
                 clearIframeLoadTimeout();
-                handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. اتصال اینترنت و سرور را بررسی و دوباره تلاش کنید.', loadingOverlay);
+                void handleCallLoadFailure('بارگذاری صفحه تماس بیش از حد طول کشید. اتصال اینترنت و سرور را بررسی و دوباره تلاش کنید.', loadingOverlay);
             }, 30000);
             iframe.src = callUrl;
         }
@@ -139,25 +140,23 @@
             }
         }
 
-        function isTrustedCallLink(value) {
-            try { return new URL(value).origin === new URL(SERVER_URL).origin; }
-            catch (error) { return false; }
+        function buildSavedRoomLinks(roomId, password, miniPreview) {
+            const common = [`room=${roomId}`, ...(password ? [`p=${password}`] : []), ...(miniPreview ? ['minipreview'] : [])];
+            return { guestLink: buildCallUrl(common), hostLink: buildCallUrl([`room=${roomId}`, 'host', ...(password ? [`p=${password}`] : []), ...(miniPreview ? ['minipreview'] : [])]) };
         }
 
         function normalizeSavedRoom(room, fallbackRole = 'legacy') {
             if (!room || typeof room !== 'object') return null;
             const roomId = typeof room.roomId === 'string' ? room.roomId.trim() : '';
             const name = typeof room.name === 'string' ? room.name.trim() : '';
-            if (!/^[a-zA-Z0-9]{6,}$/.test(roomId) || !/^[a-zA-Z0-9]+$/.test(name)) return null;
+            if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId) || !/^[a-zA-Z0-9]+$/.test(name)) return null;
             const password = typeof room.password === 'string' && /^[a-zA-Z0-9]*$/.test(room.password) ? room.password : '';
             const miniPreview = Boolean(room.miniPreview);
             const role = ['host', 'guest'].includes(room.role) ? room.role : fallbackRole;
             const createdAt = Number(room.createdAt || room.timestamp) || Date.now();
             const lastUsedAt = Number(room.lastUsedAt || room.timestamp) || createdAt;
-            const guestLink = typeof room.guestLink === 'string' && isTrustedCallLink(room.guestLink)
-                ? room.guestLink : buildCallUrl(['room=' + roomId, ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
-            const hostLink = typeof room.hostLink === 'string' && isTrustedCallLink(room.hostLink)
-                ? room.hostLink : buildCallUrl(['room=' + roomId, 'host', ...(password ? ['p=' + password] : []), ...(miniPreview ? ['minipreview'] : [])]);
+            // Persisted URLs are untrusted; rebuild both from canonical room fields.
+            const { hostLink, guestLink } = buildSavedRoomLinks(roomId, password, miniPreview);
             return { roomId, name, password, miniPreview, role, hostLink, guestLink, createdAt, lastUsedAt };
         }
 
@@ -215,8 +214,7 @@
                 const miniPreviewJoin = document.getElementById('miniPreviewJoin');
                 callInfo.miniPreview = Boolean((miniPreviewCreate && miniPreviewCreate.checked) || (miniPreviewJoin && miniPreviewJoin.checked) || callInfo.miniPreview);
                 const role = callInfo.role === 'guest' ? 'guest' : 'host';
-                const guestLink = callInfo.guestLink || buildCallUrl(['room=' + callInfo.roomId, ...(callInfo.password ? ['p=' + callInfo.password] : []), ...(callInfo.miniPreview ? ['minipreview'] : [])]);
-                const hostLink = callInfo.hostLink || buildCallUrl(['room=' + callInfo.roomId, 'host', ...(callInfo.password ? ['p=' + callInfo.password] : []), ...(callInfo.miniPreview ? ['minipreview'] : [])]);
+                const { hostLink, guestLink } = buildSavedRoomLinks(callInfo.roomId, callInfo.password || '', Boolean(callInfo.miniPreview));
                 callInfo.guestLink = guestLink;
                 callInfo.hostLink = hostLink;
                 localStorage.setItem('callInfo', JSON.stringify({
@@ -385,8 +383,9 @@
             }
         }
 
-        function backToActionSelection() {
+        async function backToActionSelection() {
             try {
+                await cancelHostPreload();
                 const formSections = document.querySelectorAll('.form-section');
                 const successMessage = document.getElementById('successMessage');
                 const actionSelection = document.getElementById('actionSelection');
@@ -449,24 +448,27 @@
 
             iframe.onerror = () => {
                 if (attemptId !== callAttemptId || !iframe.isConnected) return;
-                failHostFramePreload(attemptId);
+                void failHostFramePreload(attemptId);
             };
 
             hostFramePreloadTimeout = window.setTimeout(() => {
                 if (attemptId !== callAttemptId) return;
-                failHostFramePreload(attemptId);
+                void failHostFramePreload(attemptId);
             }, 30000);
 
             iframe.src = callUrl;
         }
 
-        function failHostFramePreload(attemptId) {
+        async function failHostFramePreload(attemptId) {
             if (attemptId !== callAttemptId) return;
             if (hostFramePreloadTimeout !== null) {
                 window.clearTimeout(hostFramePreloadTimeout);
                 hostFramePreloadTimeout = null;
             }
             callAttemptId += 1;
+            hostFramePreloadState = 'failed';
+            await requestEmbeddedCallHangup();
+            resetVideoFrame();
             hostFramePreloadState = 'failed';
             const status = document.getElementById('hostPreloadStatus');
             const enterButton = document.getElementById('enterCallBtn');
@@ -526,8 +528,8 @@
                     return;
                 }
 
-                if (!/^[a-zA-Z0-9]{6,}$/.test(roomId)) {
-                    showToast('شناسه اتاق باید حداقل ۶ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
+                if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId)) {
+                    showToast('شناسه اتاق باید بین ۶ تا ۶۴ کاراکتر و فقط شامل حروف انگلیسی و اعداد باشد', 'error');
                     return;
                 }
 
@@ -595,7 +597,6 @@
 
                 callNameDisplay.textContent = `اتاق ${callInfo.roomId}`;
                 userNameDisplay.textContent = userInfo.name;
-                userInfoDisplay.textContent = userInfo.name;
                 updateSideMenu();
 
                 callRequestInProgress = false;
@@ -643,7 +644,7 @@
                     loadingOverlay.classList.remove('active');
                     return;
                 }
-                if (!regex.test(roomId)) {
+                if (!/^[a-zA-Z0-9]{6,64}$/.test(roomId)) {
                     roomIdInput.classList.add('error');
                     document.getElementById('joinRoomIdError').classList.add('active');
                     loadingOverlay.classList.remove('active');
@@ -688,7 +689,6 @@
 
                 callNameDisplay.textContent = `اتاق ${callInfo.roomId}`;
                 userNameDisplay.textContent = userInfo.name;
-                userInfoDisplay.textContent = userInfo.name;
                 updateSideMenu();
 
                 resetVideoFrame();
@@ -705,11 +705,11 @@
                 callRequestInProgress = false;
                 loadingOverlay.classList.remove('active');
                 showToast('ورود به تماس انجام نشد. اطلاعات اتاق حفظ شده است؛ پس از بررسی مجوزها و اتصال دوباره تلاش کنید.', 'error');
-                restoreLoginAfterCallFailure();
+                await restoreLoginAfterCallFailure();
             }
         }
 
-        function restoreLoginAfterCallFailure() {
+        async function restoreLoginAfterCallFailure() {
             callRequestInProgress = false;
             clearIframeLoadTimeout();
             const loadingOverlay = document.getElementById('loadingOverlay');
@@ -736,13 +736,14 @@
                 localStream.getTracks().forEach(track => track.stop());
                 localStream = null;
             }
+            await requestEmbeddedCallHangup();
             resetVideoFrame();
         }
 
-        function handleCallLoadFailure(message, loadingOverlay) {
+        async function handleCallLoadFailure(message, loadingOverlay) {
             console.error('Call iframe failed to load:', message);
             if (loadingOverlay) loadingOverlay.classList.remove('active');
-            restoreLoginAfterCallFailure();
+            await restoreLoginAfterCallFailure();
             showToast(message, 'error');
         }
 
@@ -758,6 +759,16 @@
                 enterButton.disabled = true;
                 enterButton.setAttribute('aria-disabled', 'true');
             }
+        }
+
+        async function cancelHostPreload() {
+            const active = hostFramePreloadState === 'loading' || hostFramePreloadState === 'ready' || Boolean(hostFramePreloadUrl);
+            if (!active) { resetHostFramePreloadState(); return; }
+            callAttemptId += 1;
+            callRequestInProgress = false;
+            if (hostFramePreloadTimeout !== null) { window.clearTimeout(hostFramePreloadTimeout); hostFramePreloadTimeout = null; }
+            await requestEmbeddedCallHangup();
+            resetVideoFrame();
         }
 
         function requestEmbeddedCallHangup() {
@@ -908,7 +919,7 @@
                 const linkParams = [`room=${callInfo.roomId}`];
                 if (callInfo.password) linkParams.push(`p=${callInfo.password}`);
                 if (callInfo.miniPreview) linkParams.push(`minipreview`);
-                const roomLink = callInfo.guestLink || buildCallUrl(linkParams);
+                const roomLink = buildSavedRoomLinks(callInfo.roomId, callInfo.password || '', Boolean(callInfo.miniPreview)).guestLink;
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(roomLink)
                         .then(() => showToast('لینک تماس کپی شد!', 'success'))
