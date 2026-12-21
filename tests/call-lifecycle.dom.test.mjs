@@ -15,7 +15,7 @@ function harness() {
   w.clearInterval = () => {};
   w.setTimeout = (fn, ms) => { const n = ++id; if (ms === 250) queueMicrotask(fn); return n; };
   w.clearTimeout = () => {};
-  w.eval(app + `\n;Object.assign(window, { createCall, enterCall, joinCall, leaveCall, getSavedRooms });`);
+  w.eval(app + `\n;Object.assign(window, { createCall, enterCall, joinCall, leaveCall, getSavedRooms, debugCall: () => ({ hostFramePreloadState, callInfo, userInfo }) });`);
   w.document.dispatchEvent(new w.Event('DOMContentLoaded'));
   return { dom, w, d: w.document };
 }
