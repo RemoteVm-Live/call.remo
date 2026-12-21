@@ -543,6 +543,16 @@
                 roomLinkDisplay.textContent = link;
                 passwordDisplaySection.style.display = password ? 'flex' : 'none';
                 successMessage.style.display = 'block';
+                // Bring the newly revealed enter action into view while the call iframe preloads.
+                window.requestAnimationFrame(() => {
+                    const enterButton = document.getElementById('enterCallBtn');
+                    if (!enterButton || !enterButton.isConnected) return;
+                    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    enterButton.scrollIntoView({
+                        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+                        block: 'center'
+                    });
+                });
                 showToast('اطلاعات دعوت آماده شد؛ در حال بارگذاری محیط تماس...', 'success');
 
                 preloadHostCallFrame(callInfo.guestLink);
