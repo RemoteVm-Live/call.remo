@@ -295,3 +295,10 @@ body{position:relative;isolation:isolate}
 .call-hero-node-halos circle:nth-child(even){stroke-opacity:.22}
 .toast{display:none}
 .toast.show{display:flex}
+
+/* Keep one restrained motion layer; all secondary geometry is static */
+.call-hero-orbit.orbit-one{animation-duration:96s}
+.call-hero-orbit.orbit-two,.call-hero-orbit.orbit-three{animation:none}
+.call-hero-ring.ring-one{animation-duration:8s}
+.call-hero-ring.ring-two{animation:none}
+.call-hero-wave,.call-hero-core{animation:none}
