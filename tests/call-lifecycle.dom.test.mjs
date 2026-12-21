@@ -73,7 +73,7 @@ test('guest room can be joined, exited, restored from history and rejoined witho
   dom.window.close();
 });
 
-test('saved host and guest URLs are reconstructed from canonical fields', () => {
+test('saved host and guest URLs are reconstructed from canonical fields', async () => {
   const { dom, w } = await harness();
   w.localStorage.setItem('savedRooms', JSON.stringify({ version: 2, rooms: [{
     roomId: 'canonical123', name: 'Tester', password: 'pw1234', miniPreview: true, role: 'host',
